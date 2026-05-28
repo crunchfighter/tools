@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Making an Offer on a Home | Dash-2 Real Estate</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    /* ── Base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --navy:   #032c6b;
+      --gold:   #C9A84C;
+      --white:  #ffffff;
+      --charcoal: #3d3e3d;
+      --steel:  #8FA7C9;
+      --cream:  #F7F3EC;
+      --border: #c8c3bb;
+      --muted:  #666;
+    }
+    html { font-size: 16px; }
+    body {
+      font-family: 'Lato', 'Segoe UI', sans-serif;
+      color: var(--charcoal);
+      background: var(--white);
+      line-height: 1.6;
+    }
+
+    /* ── Layout ── */
+    .page-wrap {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 2.5rem 2rem 4rem;
+    }
+
+    /* ── Download button ── */
+    .download-bar {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 1.5rem;
+    }
+    .btn-pdf {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--navy);
+      color: var(--gold);
+      font-family: 'Lato', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      text-decoration: none;
+      letter-spacing: 0.3px;
+      transition: background 0.15s;
+    }
+    .btn-pdf:hover { background: #021f4e; }
+    .btn-pdf svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+    /* ── Header ── */
+    .guide-header {
+      border-bottom: 3px solid var(--gold);
+      padding-bottom: 1.25rem;
+      margin-bottom: 0.75rem;
+    }
+    .guide-header h1 {
+      font-family: 'Times New Roman', Times, serif;
+      color: var(--navy);
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .guide-header p {
+      color: var(--charcoal);
+      font-size: 15px;
+      max-width: 720px;
+    }
+    .branding-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .branding-line span {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .branding-line a {
+      color: var(--navy);
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    /* ── Legend ── */
+    .legend-bar {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      background: var(--cream);
+      border-radius: 8px;
+      padding: 10px 16px;
+      margin: 1.5rem 0;
+      font-size: 13px;
+    }
+    .legend-label { font-weight: 700; color: var(--charcoal); margin-right: 4px; }
+    .legend-item { display: flex; align-items: center; gap: 5px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .dot-buyer   { background: var(--steel); }
+    .dot-neutral { background: #b5b0a8; }
+    .dot-seller  { background: var(--gold); }
+    .dot-strong  { background: var(--navy); }
+    .legend-note { margin-left: auto; font-size: 11px; color: #888; }
+
+    /* ── Section ── */
+    .section { margin-bottom: 2rem; }
+    .section-title {
+      font-family: 'Times New Roman', Times, serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--navy);
+      border-left: 4px solid var(--gold);
+      padding-left: 10px;
+      margin-bottom: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    /* ── Lever card ── */
+    .lever {
+      background: var(--white);
+      border: 0.5px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+    }
+    .lever-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .lever-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+    .lever-desc {
+      font-size: 13.5px;
+      color: var(--charcoal);
+      line-height: 1.62;
+    }
+
+    /* ── Badges ── */
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 4px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .badge-buyer   { background: #e3ecf5; color: var(--navy); }
+    .badge-seller  { background: #fdf3df; color: #8a6a1f; }
+    .badge-neutral { background: #ece8e0; color: #555; }
+    .badge-strong  { background: var(--navy); color: var(--gold); }
+
+    /* ── Tip callout ── */
+    .tip {
+      font-size: 12.5px;
+      color: #555;
+      background: var(--cream);
+      border-radius: 4px;
+      padding: 8px 11px;
+      margin-top: 9px;
+      border-left: 3px solid var(--gold);
+      line-height: 1.6;
+    }
+    .tip strong { color: var(--navy); }
+
+    /* ── Divider ── */
+    hr { border: none; border-top: 1px solid #e5e0d8; margin: 1.75rem 0; }
+
+    /* ── Footer note ── */
+    .footer-note {
+      background: var(--cream);
+      border-radius: 8px;
+      padding: 1.25rem 1.5rem;
+      margin-top: 0.5rem;
+    }
+    .footer-note p { font-size: 13.5px; color: var(--charcoal); line-height: 1.65; }
+    .footer-note a { color: var(--navy); }
+    .footer-note p + p { margin-top: 10px; color: var(--muted); }
+
+    /* ── Page footer ── */
+    .page-footer {
+      margin-top: 3rem;
+      border-top: 1px solid #e5e0d8;
+      padding-top: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .page-footer a { color: var(--navy); text-decoration: none; }
+
+    /* ────────────────────────────────────
+       PRINT / PDF STYLES
+    ──────────────────────────────────── */
+    @media print {
+      @page {
+        size: letter;
+        margin: 0.75in 0.75in 1in 0.75in;
+      }
+      html, body { font-size: 11pt; background: white !important; }
+      .download-bar, .btn-pdf { display: none !important; }
+      .page-wrap { padding: 0; max-width: 100%; }
+      .guide-header h1 { font-size: 22pt; }
+      .section-title { font-size: 11pt; }
+      .lever { break-inside: avoid; border: 0.5px solid #c8c3bb; }
+      .lever-name { font-size: 11pt; }
+      .lever-desc { font-size: 9.5pt; }
+      .tip { font-size: 9pt; }
+      .badge { font-size: 8pt; }
+      .legend-bar { font-size: 9.5pt; }
+      .footer-note p { font-size: 9.5pt; }
+      hr { margin: 1rem 0; }
+      .section { margin-bottom: 1rem; }
+      /* Page number in footer */
+      .page-footer { display: none; }
+      body::after {
+        content: "craigsnyderteam.com  |  (757) 550-7122  |  Dash-2 Real Estate";
+        display: block;
+        text-align: center;
+        font-size: 8pt;
+        color: #888;
+        position: fixed;
+        bottom: 0.4in;
+        left: 0;
+        right: 0;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .page-wrap { padding: 1.5rem 1rem 3rem; }
+      .guide-header h1 { font-size: 22px; }
+      .legend-note { display: none; }
+    }
+  </style>
+</head>
+<body>
+<div class="page-wrap">
+
+  <!-- Download button -->
+  <div class="download-bar">
+    <button class="btn-pdf" onclick="window.print()">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 15V3m0 12-4-4m4 4 4-4"/><rect x="2" y="17" width="20" height="4" rx="1"/>
+      </svg>
+      Download PDF
+    </button>
+  </div>
+
+  <!-- Header -->
+  <div class="guide-header">
+    <h1>Making an Offer on a Home</h1>
+    <p>Price is only one of many terms you can negotiate when making an offer. Each "lever" below can be adjusted to make your offer more competitive, or to protect your interests. Use this guide to understand what each term means and who it tends to favor.</p>
+    <div class="branding-line">
+      <span>Prepared by <a href="https://craigsnyderteam.com">Dash-2 Real Estate</a> &mdash; Hampton Roads, Virginia</span>
+      <span><a href="tel:7575507122">(757) 550-7122</a></span>
+    </div>
+  </div>
+
+  <!-- Legend -->
+  <div class="legend-bar">
+    <span class="legend-label">Who it favors:</span>
+    <div class="legend-item"><div class="dot dot-buyer"></div><span>Buyer</span></div>
+    <div class="legend-item"><div class="dot dot-neutral"></div><span>Neutral</span></div>
+    <div class="legend-item"><div class="dot dot-seller"></div><span>Seller</span></div>
+    <div class="legend-item"><div class="dot dot-strong"></div><span>Strong signal either way</span></div>
+    <span class="legend-note">A stronger seller term = a more competitive offer</span>
+  </div>
+
+  <!-- ── SECTION: Price & Money ── -->
+  <div class="section">
+    <div class="section-title">Price &amp; Money</div>
+
+    <div class="lever">
+      <div class="lever-top">
+        <span class="lever-name">Offer Price</span>
+        <span class="badge badge-seller">Higher favors seller</span>
+      </div>
+      <div class="lever-desc">The amount you agree to pay. Going above the asking price can win you the home in a competitive market, but paying significantly over appraised value can create problems if your lender will not cover the gap.</div>
+    </div>
+
+    <div class="lever">
+      <div class="lever-top">
+        <span class="lever-name">Escalation Clause</span>
+        <span class="badge badge-seller">Favors seller</span>
+      </div>
+      <div class="lever-desc">Instead of guessing the winning price, you offer to automatically beat any competing offer by a set amount, up to a cap you choose. For example: "I will pay $2,000 more than the highest competing offer, up to $420,000." This removes the guessing game and signals serious intent.</div>
+      <div class="tip">
+        <strong>Upside:</strong> You avoid overbidding unnecessarily.<br>
+        <strong>Downside:</strong> You are showing the seller your maximum price. A savvy seller now knows exactly what you are willing to pay, which can affect how they negotiate other terms of the deal.
+      </div>
+    </div>
+
+    <div class="lever">
+      <div class="lever-top">
+        <span class="lever-name">Earnest Money Deposit (EMD)</span>
+        <span class="badge badge-seller">Larger amount favors seller</span>
+      </div>
+      <div class="lever-desc">A good-faith deposit made when your offer is accepted, typically around 1% of the purchase price. It shows the seller you are serious. If the deal falls through due to a contingency such as a failed inspection, you normally get it back. If you simply change your mind without a valid contingency, you may forfeit it.</div>
+    </div>
+
+    <div class="lever">
+      <div class="lever-top">
+        <span class="lever-name">Non-Refundable / Due Diligence Fee</span>
+        <span class="badge badge-strong">Strong seller signal</span>
+      </div>
+      <div class="lever-desc">A portion of the deposit agreed to be non-refundable from day one. This gives the seller certainty and makes your offer stand out significantly, but you lose that money if you walk away for any reason.</div>
+      <div class="tip">Use with caution. Only appropriate when you have done your homework and are highly confident in the home.</div>
+    </div>
+
+    <div class="lever">
+      <div class="lever-top">
+        <span class="lever-name">Down Payment Amount</span>
+        <span class="badge badge-neutral">Mostly neutral</span>
+      </div>
+      <div class="lever-desc">The portion of the purchase price you pay out of pocket rather than borrowing. This has more impact on your long-term costs than on the seller. A larger down payment means a smaller loan, lower monthly payments, and often a better interest rate. Some sellers view a down payment above 10% as a signal that you are a stronger, more committed buyer, though it does not meaningfully change the seller's outcome.</div>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- ── SECTION: Closing Terms ── -->
+  <div class="section">
+    <div class="section-title">Closing Terms</div>
+
+    <div class="lever">
+      <div class="lever-top">
+        <span class="lever-name">Seller-Paid Closing Costs</span>
+        <span class="badge badge-buyer">Favors buyer</span>
+      </div>
+      <div class="lever-desc">You can ask the seller to cover a portion of your closing costs, which typically run 2 to 5% of the loan amount. This keeps more cash in your pocket at closing. In a competitive market, asking for seller-paid closing costs can weaken your offer relative to others who do not ask.</div>
+    </div>
+
+    <div class="lever">
+      <div class="lever-top">
+        <span class="lever-name">Choice of Settlement Agent</span>
+        <span class="badge badge-neutral">Slight advantage possible</span>
+      </div>
+      <div class="lever-desc">In Virginia, a settlement agent, typically a closing attorney, handles the legal transfer of the property. Sellers often have a preference or a prior relationship with a particular firm. Offering to use the seller's preferred settlement agent can provide a small degree of comfort and help the transaction feel smoother from the start.</div>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- ── SECTION: Financing ── -->
+  <div class="section">
+    <div class="section-title">Financing</div>
+
+    <div class="lever">
+      <div class="lever-top">
+        <span class="lever-name">Type of Loan</span>
+        <span class="badge badge-seller">Conventional seen as stronger</span>
+      </div>
+      <div class="lever-desc">How you are financing the purchase matters to sellers. Conventional loans are generally seen as the most straightforward. VA loans (for eligible veterans and active-duty military) and FHA loans have government-backed buyer protections that can add steps. However, a well-prepared VA or FHA offer is still competitive, particularly in Hampton Roads where VA lending is common and well understood.</div>
+    </div>
+
+    <div class="lever">
+      <div class="lever-top">
+        <span class="lever-name">Pre-Approval Letter</span>
+        <span class="badge badge-seller">Required to be taken seriously</span>
+      </div>
+      <div class="lever-desc">Before making an offer, your lender provides a letter confirming you qualify for a loan up to a certain amount. A strong pre-approval, one that has been fully underwritten rather than just a quick online estimate, reassures the seller that your financing is solid and unlikely to fall apart.</div>
+      <div class="tip">Ask your lender for an underwritten pre-approval, not just a pre-qualification. The difference matters significantly in a seller's eyes.</div>
+    </div>
+
+    <div class="lever">
+      <div class="lever-top">
+        <span class="lever-name">Cash Offer</span>
+        <span class="badge badge-strong">Strongest possible signal</span>
+      </div>
+      <div class="lever-desc">Paying entirely in cash removes the financing contingency. The deal cannot fall through because of a lender. Sellers strongly prefer cash because it typically means a faster, simpler closing with far less risk of the transaction failing.</div>
+    </div>
+
+    <div class="lever">
+      <div class="lever-top">
+        <span class="lever-name">VA Loan Assumption</span>
+        <span class="badge badge-buyer">Strongly favors buyer; disadvantages seller</span>
+      </div>
+      <div class="lever-desc">If the seller has a VA loan with a low interest rate, a qualified buyer may be able to take over, or "assume," that loan and keep the existing lower rate rather than getting a new loan at today's rates. This can save thousands of dollars per year in interest.</div>
+      <div class="tip">
+        <strong>Buyer advantage:</strong> You inherit a below-market interest rate, which can dramatically lower your monthly payment.<br><br>
+        <strong>Buyer disadvantages:</strong> You must pay the seller the difference between the loan balance and the purchase price in cash, or finance it with a second loan, often at a higher rate. Closings can also take 3 to 4 months or longer, significantly slower than a standard transaction.<br><br>
+        <strong>Seller disadvantage:</strong> The seller's VA entitlement stays tied up until the assumed loan is paid off, unless the buyer is also a veteran who can substitute their own entitlement. This can limit the seller's ability to use a VA loan on their next purchase.
+      </div>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- ── SECTION: Timing ── -->
+  <div class="section">
+    <div class="section-title">Timing</div>
+
+    <div class="lever">
+      <div class="lever-top">
+        <span class="lever-name">Closing Date</span>
+        <span class="badge badge-neutral">Depends on seller's needs</span>
+      </div>
+      <div class="lever-desc">The date the home officially transfers to you. Sellers often have a preference, especially if they are buying another home simultaneously. Offering a closing date that matches the seller's needs, whether fast or flexible, can make your offer more appealing at no additional cost to you.</div>
+    </div>
+
+    <div class="lever">
+      <div class="lever-top">
+        <span class="lever-name">Rent-Back / Leaseback</span>
+        <span class="badge badge-neutral">Flexible, depends on situation</span>
+      </div>
+      <div class="lever-desc">You agree to let the seller remain in the home for a set period after closing, essentially renting it back from you. This gives the seller time to find their next home and can make your offer stand out when the seller is not quite ready to move.</div>
+    </div>
+
+    <div class="lever">
+      <div class="lever-top">
+        <span class="lever-name">Home Sale Contingency</span>
+        <span class="badge badge-buyer">Protects buyer; weakens offer</span>
+      </div>
+      <div class="lever-desc">If you need to sell your current home before you can buy this one, this contingency protects you if your home does not sell. It is a real and legitimate protection, but sellers see it as added risk because the deal depends on something entirely outside their control. In a competitive market, it frequently causes sellers to choose another offer.</div>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- ── SECTION: Inspections ── -->
+  <div class="section">
+    <div class="section-title">Inspections</div>
+
+    <div class="lever">
+      <div class="lever-top">
+        <span class="lever-name">Standard Home Inspection</span>
+        <span class="badge badge-buyer">Protects buyer</span>
+      </div>
+      <div class="lever-desc">A licensed inspector reviews the home and identifies any issues, giving you the right to negotiate repairs or walk away. This is your single best protection as a buyer. Waiving or limiting it speeds up the process for the seller but increases your risk significantly.</div>
+    </div>
+
+    <div class="lever">
+      <div class="lever-top">
+        <span class="lever-name">Information-Only Inspection</span>
+        <span class="badge badge-seller">Favors seller</span>
+      </div>
+      <div class="lever-desc">You still hire an inspector, but you agree in advance that you will not ask the seller to make any repairs based on the results. You receive the information, but the seller bears no additional obligation. This is a meaningful middle ground between a full inspection and waiving it entirely.</div>
+    </div>
+
+    <div class="lever">
+      <div class="lever-top">
+        <span class="lever-name">Repair Cap</span>
+        <span class="badge badge-seller">Limits seller's exposure</span>
+      </div>
+      <div class="lever-desc">You agree that you will only request repairs up to a certain dollar amount. For example: "Buyer agrees not to request more than $2,500 in repairs." This gives the seller a clear ceiling on what they might owe after inspection, reducing uncertainty and making your offer easier to accept.</div>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- ── SECTION: Appraisal ── -->
+  <div class="section">
+    <div class="section-title">Appraisal</div>
+
+    <div class="lever">
+      <div class="lever-top">
+        <span class="lever-name">Appraisal Contingency</span>
+        <span class="badge badge-buyer">Standard buyer protection</span>
+      </div>
+      <div class="lever-desc">Your lender will order an independent appraisal to confirm the home is worth what you agreed to pay. If the appraised value comes in lower than your offer price, this contingency lets you renegotiate or walk away. Removing it means you commit to paying the agreed price regardless, and you would need to cover any gap out of pocket.</div>
+    </div>
+
+    <div class="lever">
+      <div class="lever-top">
+        <span class="lever-name">Appraisal Gap Guarantee</span>
+        <span class="badge badge-strong">Competitive in hot markets</span>
+      </div>
+      <div class="lever-desc">You agree in writing to cover some or all of the difference if the appraisal comes in below your offer price. For example: "Buyer will cover up to $10,000 above appraised value." This removes one of the seller's biggest concerns and signals you are committed to closing regardless of the appraised number.</div>
+      <div class="tip">Only use this if you have the cash reserves to back it up and have researched comparable home values in the area carefully.</div>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- ── SECTION: Property Condition ── -->
+  <div class="section">
+    <div class="section-title">Property Condition</div>
+
+    <div class="lever">
+      <div class="lever-top">
+        <span class="lever-name">Fixtures &amp; Appliances</span>
+        <span class="badge badge-neutral">Negotiable</span>
+      </div>
+      <div class="lever-desc">Items attached to the home, such as light fixtures, built-in shelving, and appliances like the refrigerator or washer and dryer, can be included or excluded from the sale. Clarifying exactly what stays prevents surprises at closing and can sometimes serve as a negotiating point when other terms are close.</div>
+    </div>
+
+    <div class="lever">
+      <div class="lever-top">
+        <span class="lever-name">Home Warranty</span>
+        <span class="badge badge-buyer">Protects buyer after closing</span>
+      </div>
+      <div class="lever-desc">A one-year service contract covering repair or replacement of major systems and appliances after closing. Buyers can request the seller pay for one. At typically $600 to $800, it is a relatively modest cost for the seller but provides meaningful peace of mind for the buyer through the first year of ownership.</div>
+    </div>
+
+    <div class="lever">
+      <div class="lever-top">
+        <span class="lever-name">Required Repairs</span>
+        <span class="badge badge-buyer">Buyer protection; seller obligation</span>
+      </div>
+      <div class="lever-desc">After inspection, you can request that the seller fix specific items before closing. The seller can agree, counter, or refuse. Asking for a long list of minor items creates friction. Focusing on safety issues and significant defects is generally the most effective approach.</div>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- Footer note -->
+  <div class="footer-note">
+    <p><strong style="color:var(--navy);">A note on strategy:</strong> No single term wins a home. The strongest offers combine a competitive price with terms that reduce risk and uncertainty for the seller. Your agent's job is to identify which levers matter most to the specific seller you are negotiating with and build your offer around that intelligence.</p>
+    <p>Questions? Contact the Dash-2 Real Estate team at <a href="tel:7575507122">(757) 550-7122</a>, email <a href="mailto:craig@craigsnyderteam.com">craig@craigsnyderteam.com</a>, or visit <a href="https://craigsnyderteam.com">craigsnyderteam.com</a></p>
+  </div>
+
+  <!-- Page footer -->
+  <div class="page-footer">
+    <span>&copy; 2025 Dash-2 Real Estate &mdash; All rights reserved</span>
+    <span><a href="https://craigsnyderteam.com">craigsnyderteam.com</a> &nbsp;|&nbsp; <a href="tel:7575507122">(757) 550-7122</a></span>
+  </div>
+
+</div>
+</body>
+</html>
