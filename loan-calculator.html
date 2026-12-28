@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>V1 Loan Calculator</title>
+<meta name="theme-color" content="#032c6b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Loan Calc">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="./loan-calculator.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./loan-calculator-icon-192.png">
+<link rel="apple-touch-icon" href="./loan-calculator-icon-180.png">
+<meta name="claude:search" content="A mortgage calculator that starts with one loan: price, down payment, rate, term, city taxes, insurance and HOA, with the full monthly payment (PITI), cash to close and estimated APR on the first screen. Further tabs compare two to four lender offers side by side, break down the payment, list cash due at closing, and cover a 2-1 temporary buydown, a VA loan assumption against new VA loans, a cash-out refinance, an investor bridge loan, a BRRRR deal, a DSCR rental loan and a commercial loan with NOI, cap rate and DSCR. Navy and gold on a cream page with VA funding fee options. Also called a PITI calculator or loan estimate comparison.">
+<meta name="description" content="Compare lender offers side by side with the full monthly payment, cash to close and cost over the years you'll keep the loan.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#032c6b;--gold:#C9A84C;--charcoal:#3d3e3d;--steel:#8FA7C9;--cream:#F5F0E8;--white:#fff;--line:#e3dccf;--muted:#6b6c6b;--good:#1f6b3a;--warn:#9a5b00}
+*{box-sizing:border-box}
+html{font-family:Lato,"Segoe UI",system-ui,-apple-system,sans-serif;color:var(--charcoal);background:var(--cream);font-size:16px}
+body{margin:0}
+h1,h2,h3,.brand-name,.pay,.big{font-family:"Times New Roman",Times,serif}
+.topbar{background:var(--navy);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px max(18px,calc((100vw - 1240px)/2));border-bottom:3px solid var(--gold)}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.mark{width:38px;height:38px;border:1px solid var(--gold);border-radius:10px;display:grid;place-items:center;color:var(--gold);flex:none}.mark svg{width:26px}
+.brand-name{font-weight:700;letter-spacing:.06em;font-size:19px}.brand-name span{color:var(--gold)}
+.brand-sub{font-size:12px;color:#cfd8e6;margin-top:2px}
+.mode{display:flex;background:#ffffff1a;border:1px solid #ffffff40;border-radius:9px;padding:3px;flex:none}
+.mode button{border:0;background:transparent;color:#fff;font:inherit;font-weight:700;font-size:13px;padding:7px 12px;border-radius:6px;cursor:pointer}
+.mode button[aria-pressed=true]{background:var(--gold);color:var(--navy)}
+main{max-width:1240px;margin:0 auto;padding:26px 18px 20px}
+.intro{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:20px}
+.eyebrow{font-size:12px;letter-spacing:.13em;font-weight:900;color:var(--navy);margin:0 0 6px;opacity:.8}
+.intro h1{font-size:clamp(26px,4vw,40px);margin:0;color:var(--navy);line-height:1.1}
+.lede{color:var(--muted);margin:8px 0 0}
+.secondary{border:1px solid var(--steel);border-radius:8px;background:var(--white);padding:9px 14px;color:var(--navy);font:inherit;font-weight:700;font-size:14px;white-space:nowrap;cursor:pointer}
+.secondary:hover{border-color:var(--gold)}
+.tabs{display:flex;gap:4px;overflow-x:auto;margin-bottom:18px;background:#ebe4d6;padding:4px;border:1px solid var(--line);border-radius:11px}
+.tabs button{flex:1;white-space:nowrap;border:0;background:transparent;border-radius:7px;padding:11px 12px;min-width:max-content;color:var(--navy);font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--navy);color:#fff}
+.tabs button[aria-disabled=true]{color:#9a9a96;cursor:default}
+.tabs .soon{font-size:10px;font-weight:900;letter-spacing:.08em;margin-left:6px;color:var(--gold)}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start;margin-bottom:18px}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 3px 10px #032c6b0d}
+.panelhead{display:flex;justify-content:space-between;align-items:start;gap:10px;margin-bottom:6px}
+.panelhead h2{font-size:24px;margin:0;color:var(--navy);line-height:1.2}
+.badge{font-size:11px;font-weight:900;letter-spacing:.08em;color:var(--navy);background:#f3ecd9;border:1px solid var(--gold);padding:5px 8px;border-radius:5px;white-space:nowrap}
+.subtext{color:var(--muted);font-size:14px;margin:4px 0 12px}
+.field{padding:12px 0;border-top:1px solid #f0ebe1}
+.field-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.field label,.select-row label{font-weight:700;font-size:14px;color:var(--charcoal)}
+.field-actions{display:flex;align-items:center;gap:8px}
+.input-wrap{display:flex;align-items:center;border:1px solid #cfc7b8;border-radius:8px;background:#fff;padding:0 8px;min-width:0}
+.input-wrap:focus-within{border-color:var(--navy);box-shadow:0 0 0 2px #032c6b22}
+.input-wrap input{border:0;outline:0;width:118px;padding:8px 2px;font:inherit;font-size:15px;color:var(--charcoal);text-align:right;background:transparent}
+.unit{color:var(--muted);font-size:14px}
+input[type=range]{width:100%;margin:10px 0 2px;accent-color:var(--navy)}
+.limits{display:flex;justify-content:space-between;font-size:11px;color:#9a9a96}
+.mini-line{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:6px}.mini-line strong{color:var(--navy)}
+.hint{font-size:12px;color:var(--muted);margin-top:6px}
+.switch{display:flex;border:1px solid #cfc7b8;border-radius:7px;overflow:hidden}
+.switch button{border:0;background:#fff;padding:6px 9px;font:inherit;font-size:13px;font-weight:700;color:var(--navy);cursor:pointer}
+.switch button.active{background:var(--navy);color:#fff}
+.select-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #f0ebe1}
+select{font:inherit;font-size:14px;padding:7px 8px;border:1px solid #cfc7b8;border-radius:8px;background:#fff;color:var(--charcoal);max-width:60%}
+.checkline{display:flex;gap:8px;align-items:center;font-size:14px;padding:6px 0}
+.special-box{background:#faf7f0;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:10px;padding:10px 14px;margin:8px 0}
+.special-title{font-weight:900;color:var(--navy);font-size:13px;letter-spacing:.06em;margin-bottom:2px}
+.baseline .big{font-size:40px;color:var(--navy);font-weight:700;line-height:1}
+.baseline .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
+.kv{background:#faf7f0;border-radius:9px;padding:10px 12px}.kv span{display:block;font-size:12px;color:var(--muted)}.kv strong{font-size:20px;color:var(--navy);font-family:"Times New Roman",serif}
+.verdict{border-left:4px solid var(--gold);padding:4px 0 4px 12px;margin:10px 0}
+.verdict p{margin:6px 0;font-size:15px;line-height:1.45}
+.offers{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.offer{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;position:relative;display:flex;flex-direction:column}
+.offer.win{border:2px solid var(--gold);box-shadow:0 4px 14px #c9a84c33}
+.offer .name{font-family:"Times New Roman",serif;font-size:20px;font-weight:700;color:var(--navy);border:0;border-bottom:1px dashed #cfc7b8;width:100%;padding:2px 0 4px;background:transparent}
+.offer .tags{display:flex;flex-wrap:wrap;gap:5px;min-height:22px;margin:8px 0}
+.tag{font-size:11px;font-weight:900;letter-spacing:.04em;background:var(--navy);color:#fff;padding:3px 7px;border-radius:4px}
+.tag.gold{background:var(--gold);color:var(--navy)}
+.orow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0}
+.orow label{font-size:13px;font-weight:700}
+.orow .input-wrap input{width:90px}
+.orow select{max-width:none}
+.suggest{font-size:12px;color:var(--muted);text-align:right;margin-top:-2px}
+.suggest button{border:0;background:none;color:var(--navy);font:inherit;font-size:12px;font-weight:700;text-decoration:underline;cursor:pointer;padding:0}
+.ores{border-top:2px solid var(--navy);margin-top:10px;padding-top:10px}
+.pay{font-size:34px;font-weight:700;color:var(--navy);line-height:1.1}
+.paycap{font-size:12px;color:var(--muted);margin-bottom:8px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #f0ebe1;font-size:14px}
+.row strong{color:var(--charcoal);text-align:right}
+.row.em strong{color:var(--navy)}
+.row.total{border-bottom:0;border-top:2px solid var(--navy);margin-top:4px;padding-top:9px;font-weight:900}
+.remove{position:absolute;top:10px;right:10px;border:0;background:none;color:#9a9a96;font-size:18px;cursor:pointer;line-height:1}
+.addcard{border:2px dashed var(--steel);background:transparent;border-radius:14px;color:var(--navy);font:inherit;font-weight:700;padding:20px;cursor:pointer;min-height:120px}
+.note{font-size:13px;color:var(--muted);background:#faf7f0;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:14px;line-height:1.45}
+.note strong{color:var(--navy)}
+.warn{color:var(--warn);font-weight:700}
+.bar{display:flex;height:16px;border-radius:8px;overflow:hidden;background:#eee;margin:12px 0}
+.bar div{height:100%}
+.legend .row span:first-child::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px;background:var(--c)}
+footer{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:22px;padding-top:12px;border-top:1px solid var(--line)}
+footer a{color:var(--navy)}
+@media (max-width:860px){.workspace{grid-template-columns:1fr}.intro{flex-direction:column;align-items:stretch}.intro .secondary{align-self:flex-start}}
+@media (max-width:520px){.topbar{flex-wrap:wrap}.brand-sub{display:none}main{padding:18px 12px}.panel{padding:16px}.input-wrap input{width:96px}.pay{font-size:30px}}
+@media print{.topbar,.tabs,.mode,#reset,.remove,.addcard,input[type=range],.suggest button{display:none!important}body,html{background:#fff}.panel,.offer{box-shadow:none}}
+/* V2.1 compact layout */
+.topbar{padding:10px max(14px,calc((100vw - 1240px)/2))}
+.brand-name{font-size:17px}.mark{width:32px;height:32px}.mark svg{width:22px}
+main{padding:12px 14px 20px}
+.tabs{margin-bottom:12px}
+.tabs button{padding:9px 11px;font-size:13px}
+h2{font-family:"Times New Roman",serif;color:var(--navy);font-size:22px;margin:0 0 8px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+.cell{display:flex;flex-direction:column;gap:4px;min-width:0}
+.cell.wide{grid-column:1/-1}
+.ctop{display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:22px}
+.ctop label{font-size:12.5px;font-weight:700;color:var(--charcoal)}
+.cell .input-wrap{width:100%}
+.cell .input-wrap input{width:100%;text-align:left;padding:8px 2px;font-size:16px}
+.cell select,.cell input[type=date]{width:100%;max-width:none;font-size:16px;padding:8px;border:1px solid #cfc7b8;border-radius:8px;background:#fff;color:var(--charcoal);font-family:inherit}
+.cell input[type=range]{margin:4px 0 0}
+.cnote{font-size:12px;color:var(--muted);min-height:0}
+.cnote:empty{display:none}
+.cell .switch button{padding:3px 8px;font-size:12px}
+.cell.checks{justify-content:flex-end;gap:2px}
+.cell.checks .checkline{padding:2px 0;font-size:13px}
+.loanwrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:14px;align-items:start}
+.loanwrap .inputs{order:1}.loanwrap .result{order:2;position:sticky;top:10px}
+.result{border:2px solid var(--navy);padding:14px 16px}
+.rtop{display:flex;justify-content:space-between;align-items:center}
+.result .pay{font-size:40px;margin:2px 0 6px}
+.chips,.facts{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px}
+.chips{padding-bottom:8px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.chips em,.facts em{font-style:normal;color:var(--muted);font-size:12.5px;margin-right:3px}
+.chips span,.facts span{font-weight:700;color:var(--charcoal)}
+.inputs{padding:14px 16px}
+.linkbtn{border:0;background:none;color:var(--navy);text-decoration:underline;font:inherit;font-size:13px;padding:10px 0 0;cursor:pointer}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.pcard{display:flex;gap:14px;align-items:flex-start}
+.avatar{width:64px;height:64px;border-radius:50%;object-fit:cover;flex:none;border:2px solid var(--gold)}
+.avatar.initials{display:grid;place-items:center;background:var(--navy);color:var(--gold);font-weight:900;font-size:20px}
+.pname{font-weight:900;color:var(--navy);font-family:"Times New Roman",serif;font-size:18px}
+.plink{color:var(--navy);font-weight:700;word-break:break-all}
+.verdict{margin-top:10px}
+@media (max-width:860px){.loanwrap,.two{grid-template-columns:minmax(0,1fr)}.loanwrap .result{order:0;position:static}}
+@media (max-width:520px){.result .pay{font-size:34px}.result{padding:12px}.inputs{padding:12px}.grid{gap:8px 10px}.cell .input-wrap input,.cell select{padding:7px 2px}.tabs button{padding:8px 9px}}
+/* V2.2 compare columns */
+.cmpwrap{overflow-x:auto;margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:14px}
+.cmp{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px}
+.cmp col.lab{width:150px;background:#fff}
+.cmp th,.cmp td{padding:7px 8px;border-bottom:1px solid #ece6da;text-align:left;vertical-align:middle;min-width:0}
+.cmp tbody th{font-weight:700;font-size:13px;color:var(--charcoal)}
+.cmp thead th{vertical-align:top;position:relative;padding-top:10px;border-bottom:2px solid var(--navy)}
+.cmp thead th.win{box-shadow:inset 0 4px 0 var(--gold)}
+.cname{width:100%;border:0;border-bottom:1px dashed #b9b0a0;background:transparent;font-family:"Times New Roman",serif;font-size:18px;font-weight:700;color:var(--navy);padding:2px 0}
+.ctags{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px;min-height:18px}
+.ctags .tag{font-size:10px;padding:2px 5px}
+.cmp .input-wrap{background:#ffffffcc;padding:0 5px}
+.cmp .input-wrap input{width:100%;text-align:left;font-size:16px;padding:6px 1px}
+.cmp select{width:100%;max-width:none;font-size:16px;padding:6px 4px}
+.cmp tr.piti th,.cmp tr.piti td{border-top:2px solid var(--navy);padding-top:10px}
+.cpay{font-family:"Times New Roman",serif;font-size:24px;font-weight:700;color:var(--navy);line-height:1.1}
+.cmp td{font-weight:700;color:var(--charcoal)}
+.cmp tr.em td{color:var(--navy)}
+.cmp tr.total th,.cmp tr.total td{border-top:2px solid var(--navy);font-weight:900;color:var(--navy)}
+.cmp tr.notes td{font-weight:400;vertical-align:top}
+.cnotes{font-size:12px;color:var(--muted);line-height:1.35}
+.cmp .remove{top:6px;right:6px}
+.cmp .suggest{font-size:12px;text-align:left;margin:0}
+@media (max-width:600px){.cmp{font-size:12.5px}.cmp col.lab{width:86px}.cmp th,.cmp td{padding:6px 4px}.cmp tbody th{font-size:11.5px;line-height:1.2}.cname{font-size:15px}.cpay{font-size:17px}.cmp .unit{font-size:11px}.cmp .input-wrap{padding:0 3px}}
+
+/* Embed version (inside a website iframe): no brand band, toggle only. */
+html.embed .brand{display:none}html.embed .topbar{justify-content:flex-end;padding:8px 12px;border-bottom-width:2px}html.embed main{padding-top:12px}
+
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M3 22L16 5l13 17-13-5z" fill="currentColor"/><path d="M10 26h12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+  <div><div class="brand-name">V1 <span>LOAN CALCULATOR</span></div><div class="brand-sub">Dash-2 Real Estate</div></div></div>
+  <div class="mode" role="group" aria-label="Detail level"><button type="button" data-mode="basic">Basic</button><button type="button" data-mode="advanced">Advanced</button></div>
+</header>
+<main>
+  <nav class="tabs" role="tablist" aria-label="Calculator" id="tabs"></nav>
+  <div id="view"></div>
+  <footer id="footer"></footer>
+</main>
+<script>globalThis.LFD_PUBLIC=true;</script>
+<script>
+/* Reference data. Every figure carries its source and the date it was checked. Update here only. */
+(function(root){
+  const tables={
+    pmms:{rate30:7.21,rate15:6.59,week:'2026-12-24',checked:'2026-12-28',
+      source:'Freddie Mac Primary Mortgage Market Survey',url:'https://www.freddiemac.com/pmms'},
+    // Placeholder spreads over the survey average, by loan type. Craig to set.
+    offsets:{conventional:0,va:0},
+    va:{checked:'2026-12-28',effective:'2023-04-07',url:'https://www.va.gov/housing-assistance/home-loans/funding-fee-and-closing-costs/',
+      purchase:[{minDown:10,first:1.25,after:1.25},{minDown:5,first:1.5,after:1.5},{minDown:0,first:2.15,after:3.3}],
+      cashout:{first:2.15,after:3.3},irrrl:0.5,assumption:0.5},
+    // Kiavi published terms (kiavi.com), read Dec 28, 2026. Rates are "as low as"; points and fees are not published.
+    kiavi:{checked:'2026-12-28',
+      bridge:{url:'https://www.kiavi.com/loans/bridge-loans',ratesFrom:8.25,ltcMax:100,ltcFaq:95,rehabPct:100,arvMax:80,termsMonths:[12,18,24],amounts:'$75K to $5M',
+        summary:'up to 100% of purchase (its FAQ says 95%), 100% of rehab, up to 80% of ARV, rates as low as 8.25%, 12, 18 or 24 months, interest-only, no prepayment penalty.',
+        blogExample:{points:1,serviceFee:999,url:'https://www.kiavi.com/blog/understanding-the-math-behind-pricing-a-hard-money-loan',date:'2023-02-23'}},
+      dscr:{url:'https://www.kiavi.com/loans/dscr',ratesFrom:6.375,maxLtv:80,minDscr:0.8,seasoningDays:90,method:'rent / (P&I + taxes + insurance + HOA)'}},
+    taxRates:[
+      {city:'Virginia Beach',rate:0.97,note:'FY27, per $100 assessed',checked:'2026-12-28',url:'https://assessor.virginiabeach.gov/tax-rates'},
+      {city:'Norfolk',rate:1.23,note:'FY27 adopted, per $100 assessed',checked:'2026-12-28',url:'https://www.norfolk.gov/DocumentCenter/View/114007/03-Budget-Overview'},
+      {city:'Chesapeake',rate:1.01,note:'FY27: $1.00 base plus $0.01 mosquito control, per $100 assessed',checked:'2026-12-28',url:'https://www.cityofchesapeake.net/948/Real-Estate-Assessors-Office'},
+      {city:'Other (enter rate)',rate:null}
+    ]
+  };
+  if(typeof module!=='undefined'&&module.exports)module.exports=tables;else root.LFDTables=tables;
+})(typeof globalThis!=='undefined'?globalThis:this);
+
+</script>
+<script>
+/* Loan math. Rates are annual percents. Payments are rounded to the cent, as on a note. */
+(function(root){
+  const cents=x=>Math.round((x+Number.EPSILON)*100)/100;
+  function rawPayment(principal,annual,months){
+    if(!(principal>0)||!(months>0))return 0;
+    const r=annual/1200;
+    return r===0?principal/months:principal*r/(-Math.expm1(-months*Math.log1p(r)));
+  }
+  const payment=(p,a,n)=>cents(rawPayment(p,a,n));
+  /* Month by month schedule. opts.pmi: {monthly, stopBalance} stops MI once balance at or below stopBalance. */
+  function schedule(principal,annual,months,opts={}){
+    const r=annual/1200,pmt=payment(principal,annual,months),rows=[];
+    let bal=principal,pmiMonths=0;
+    for(let m=1;m<=months&&bal>0.005;m++){
+      const interest=cents(bal*r);
+      let princ=cents(pmt-interest);
+      if(m===months||princ>bal)princ=bal; // last payment clears the balance
+      const mi=opts.pmi&&opts.pmi.monthly>0&&bal>opts.pmi.stopBalance+1e-9?opts.pmi.monthly:0;
+      if(mi>0)pmiMonths=m;
+      bal=cents(bal-princ);
+      rows.push({month:m,payment:cents(princ+interest),interest,principal:princ,mi,balance:bal});
+    }
+    return {payment:pmt,rows,pmiMonths};
+  }
+  function totalsThrough(sched,months){
+    let interest=0,principal=0,mi=0,balance=0;
+    for(const row of sched.rows){if(row.month>months)break;interest+=row.interest;principal+=row.principal;mi+=row.mi;balance=row.balance;}
+    return {interest:cents(interest),principal:cents(principal),mi:cents(mi),balance:cents(balance)};
+  }
+  /* Annual rate (percent) that discounts the cash flows to amountFinanced. flows[i] is paid at month i+1. */
+  function irrAnnual(amountFinanced,flows){
+    if(!(amountFinanced>0)||!flows.length)return 0;
+    const pv=r=>flows.reduce((s,f,i)=>s+f/Math.pow(1+r,i+1),0);
+    const total=flows.reduce((s,f)=>s+f,0);
+    if(total<=amountFinanced)return 0;
+    let lo=0,hi=1;
+    for(let i=0;i<200;i++){const mid=(lo+hi)/2;if(pv(mid)>amountFinanced)lo=mid;else hi=mid;}
+    return (lo+hi)/2*1200;
+  }
+  const api={cents,rawPayment,payment,schedule,totalsThrough,irrAnnual};
+  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.LFDAmort=api;
+})(typeof globalThis!=='undefined'?globalThis:this);
+
+</script>
+<script>
+/* VA funding fee. Table lives in tables.js. */
+(function(root){
+  const T=typeof module!=='undefined'&&module.exports?require('./tables.js'):root.LFDTables;
+  function fundingFeePct({purpose='purchase',downPct=0,firstUse=true,exempt=false}={}){
+    if(exempt)return 0;
+    if(purpose==='irrrl')return T.va.irrrl;
+    if(purpose==='assumption')return T.va.assumption;
+    if(purpose==='cashout')return firstUse?T.va.cashout.first:T.va.cashout.after;
+    const d=downPct+1e-9; // guard float noise at exactly 5% and 10%
+    const tier=T.va.purchase.find(t=>d>=t.minDown);
+    return firstUse?tier.first:tier.after;
+  }
+  const api={fundingFeePct};
+  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.LFDVA=api;
+})(typeof globalThis!=='undefined'?globalThis:this);
+
+</script>
+<script>
+/* Analyze one lender offer against the shared deal. Pure: no screen code. */
+(function(root){
+  const node=typeof module!=='undefined'&&module.exports;
+  const A=node?require('./amortization.js'):root.LFDAmort, VA=node?require('./va.js'):root.LFDVA, T=node?require('./tables.js'):root.LFDTables;
+  const {cents}=A;
+  const num=(x,d=0)=>Number.isFinite(+x)?+x:d;
+  function suggestedRate(loanType,termYears,pmms=T.pmms,offsets=T.offsets){
+    const base=termYears<=15?pmms.rate15:pmms.rate30;
+    return Math.round((base+num(offsets[loanType]))*1000)/1000;
+  }
+  function analyze(deal,offer){
+    const price=Math.max(0,num(deal.price)),down=Math.min(price,Math.max(0,num(deal.down)));
+    const appraisal=num(deal.appraisal)>0?num(deal.appraisal):price, value=Math.min(price,appraisal);
+    const isVA=deal.loanType==='va', term=Math.max(1,Math.round(num(offer.termYears,30)*12));
+    const rate=Math.max(0,num(offer.rate)), downPct=price?down/price*100:0;
+    const baseLoan=price-down;
+    const feePct=isVA&&baseLoan>0?VA.fundingFeePct({purpose:'purchase',downPct,firstUse:deal.vaFirstUse!==false,exempt:!!deal.vaExempt}):0;
+    const vaFee=cents(baseLoan*feePct/100), vaFinanced=isVA&&deal.vaFinanceFee!==false?vaFee:0, vaCash=cents(vaFee-vaFinanced);
+    const loan=cents(baseLoan+vaFinanced);
+    const ltv=value?loan/value*100:0, baseLtv=value?baseLoan/value*100:0;
+    // Escrow items
+    const taxBasis=deal.taxBasis==='assessment'&&num(deal.assessment)>0?num(deal.assessment):price;
+    const taxMo=cents(taxBasis*num(deal.taxRate)/100/12), insMo=cents(num(deal.insuranceYr)/12), floodMo=cents(num(deal.floodYr)/12), hoaMo=cents(num(deal.hoaMo));
+    // Conventional PMI above 80% LTV; ends when balance reaches 78% of original value (scheduled).
+    const pmiOn=!isVA&&baseLtv>80+1e-9&&num(deal.pmiRate)>0;
+    const pmiMo=pmiOn?cents(loan*num(deal.pmiRate)/100/12):0;
+    const sched=A.schedule(loan,rate,term,{pmi:{monthly:pmiMo,stopBalance:0.78*value}});
+    const pi=sched.payment, piti=cents(pi+taxMo+insMo+floodMo+hoaMo+pmiMo);
+    // Lender costs
+    const points=cents(loan*Math.max(0,num(offer.points))/100), lenderFees=cents(Math.max(0,num(offer.lenderFees))), lenderCredit=cents(Math.max(0,num(offer.lenderCredit)));
+    const lenderNet=cents(points+lenderFees-lenderCredit);
+    // Rough cash to close
+    const prepaidInterest=cents(loan*rate/100/365*Math.max(0,num(deal.prepaidDays,15)));
+    const escrowDeposit=cents(Math.max(0,num(deal.escrowMonths,2))*(taxMo+insMo+floodMo));
+    const firstYearIns=cents(num(deal.insuranceYr)+num(deal.floodYr));
+    const thirdParty=cents(Math.max(0,num(deal.thirdPartyCosts)));
+    const closingCosts=cents(lenderNet+vaCash+thirdParty+prepaidInterest+escrowDeposit+firstYearIns);
+    const sellerCredit=cents(Math.min(Math.max(0,num(deal.sellerCredit)),Math.max(0,closingCosts)));
+    const cashToClose=cents(down+closingCosts-sellerCredit);
+    // Hold period
+    const holdMonths=Math.min(term,Math.max(1,Math.round(num(deal.holdYears,7)*12)));
+    const hold=A.totalsThrough(sched,holdMonths);
+    const costOverHold=cents(lenderNet+vaFee+hold.interest+hold.mi);
+    // Estimated APR: payments plus MI, against loan minus prepaid finance charges (simplified Reg Z).
+    const financeCharges=points+lenderFees-lenderCredit+vaFee;
+    const flows=sched.rows.map(r=>r.payment+r.mi);
+    const apr=loan>0?Math.round(A.irrAnnual(loan-financeCharges,flows)*10000)/10000:0;
+    return {price,down,downPct,appraisal,value,appraisalGap:cents(Math.max(0,price-appraisal)),baseLoan,feePct,vaFee,vaFinanced,vaCash,loan,ltv,baseLtv,
+      term,rate,pi,taxMo,insMo,floodMo,hoaMo,pmiMo,pmiMonths:sched.pmiMonths,piti,points,lenderFees,lenderCredit,lenderNet,
+      prepaidInterest,escrowDeposit,firstYearIns,thirdParty,closingCosts,sellerCredit,sellerCreditCapped:num(deal.sellerCredit)>sellerCredit+0.005,
+      cashToClose,holdMonths,hold,costOverHold,apr,
+      totalInterestFull:A.totalsThrough(sched,term).interest};
+  }
+  /* Months for the lower monthly cost to pay back the higher upfront cost. null when it never does. */
+  function breakEvenMonths(cheapUpfront,other){
+    const extra=other.lenderNet-cheapUpfront.lenderNet, save=(cheapUpfront.pi+cheapUpfront.pmiMo)-(other.pi+other.pmiMo);
+    if(extra<=0)return 0;
+    if(save<=0)return null;
+    return Math.ceil(extra/save);
+  }
+  function compare(deal,offers){
+    const results=offers.map(o=>analyze(deal,o));
+    const idx=(key)=>results.reduce((b,r,i)=>r[key]<results[b][key]-0.004?i:b,0);
+    const cheapUp=idx('lenderNet');
+    return {results,best:{costOverHold:idx('costOverHold'),cashToClose:idx('cashToClose'),piti:idx('piti'),lenderNet:cheapUp},
+      breakEven:results.map((r,i)=>i===cheapUp?0:breakEvenMonths(results[cheapUp],r))};
+  }
+  const api={suggestedRate,analyze,compare,breakEvenMonths};
+  if(node)module.exports=api;else root.LFDDeal=api;
+})(typeof globalThis!=='undefined'?globalThis:this);
+
+</script>
+<script>
+/* Referral partners shown in the app. Contact details left blank until Craig supplies them. */
+(function(root){
+  const partners={
+    lenders:[
+      {id:'lori',name:'Lori Andrew',title:'Senior Loan Officer',nmls:'834814',company:'Fairway Independent Mortgage Corporation',focus:'VA and buyer loans',phone:'(401) 835-1986',email:'lori.andrew@fairwaymc.com',link:'',compensated:false,
+       photo:'data:image/jpeg;base64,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'}, // contact and photo from her Dec 21, 2026 email signature,
+      {id:'marty',name:'Marty Sheehan',title:'Loan Officer',nmls:'1973222',company:'Trident Home Loans',focus:'VA and buyer loans',phone:'509-670-3833',email:'marty.sheehan@mythl.com',link:'',compensated:false,photo:''} // contact from his Dec 8, 2026 email signature; no photo found
+    ],
+    investor:[
+      {id:'kiavi',name:'Kiavi',company:'Kiavi',focus:'Investor loans: bridge, rehab and rental refinance',phone:'',email:'',link:'',compensated:true,
+       weGet:'',youGet:''} // amounts to be supplied by Craig
+    ],
+    generalNote:'You are free to choose any lender. Compare at least two written Loan Estimates.'
+  };
+  if(typeof module!=='undefined'&&module.exports)module.exports=partners;else root.LFDPartners=partners;
+})(typeof globalThis!=='undefined'?globalThis:this);
+
+</script>
+<script>
+/* Math for the 2-1 buydown, VA assumption, refinance, bridge, BRRRR, DSCR and commercial tabs. Pure: no screen code. */
+(function(root){
+  const node=typeof module!=='undefined'&&module.exports;
+  const A=node?require('./amortization.js'):root.LFDAmort, VA=node?require('./va.js'):root.LFDVA;
+  const {cents,payment}=A;
+  const num=(x,d=0)=>Number.isFinite(+x)?+x:d;
+  const pos=x=>Math.max(0,num(x));
+  /* Loan amount a monthly P&I supports. */
+  function loanFromPayment(pmt,annual,months){
+    if(!(pmt>0)||!(months>0))return 0;
+    const r=annual/1200;
+    return r===0?pmt*months:pmt*(-Math.expm1(-months*Math.log1p(r)))/r;
+  }
+
+  /* Temporary buydown: payment figured at note rate minus steps[i] in year i+1. Cost = the payment gaps, paid upfront. */
+  function buydown({loan,rate,termMonths=360,steps=[2,1]}){
+    loan=pos(loan);rate=pos(rate);
+    const note=payment(loan,rate,termMonths);
+    const years=steps.map((s,i)=>{const r=Math.max(0,rate-s),pi=payment(loan,r,termMonths);return {year:i+1,rate:r,pi,save:cents(note-pi),saveYear:cents((note-pi)*12)};});
+    const cost=cents(years.reduce((t,y)=>t+y.saveYear,0));
+    return {note,years,cost,costPct:loan?cost/loan*100:0};
+  }
+  /* What the same dollars would do as a price cut instead. loanShare = loan / price. */
+  function priceCutEquivalent({cost,loan,loanShare=1,rate,termMonths=360}){
+    const cut=pos(cost)*Math.min(1.1,pos(loanShare));
+    const newLoan=Math.max(0,pos(loan)-cut);
+    return {loanCut:cents(cut),pi:payment(newLoan,pos(rate),termMonths)};
+  }
+
+  /* VA entitlement. Lender wants guaranty plus down payment to cover 25% of the loan.
+     With remaining entitlement E: down = (25% of price - E) / 1.25, never below 0. null E = full entitlement. */
+  function entitlementDown(price,remaining){
+    if(remaining==null)return 0;
+    return cents(Math.max(0,(0.25*pos(price)-pos(remaining))/1.25));
+  }
+  /* Taking over an existing VA loan. */
+  function assumption({price,balance,rate,monthsLeft,processingFee=300,feeExempt=false}){
+    price=pos(price);balance=Math.min(pos(balance),price||pos(balance));
+    const gap=cents(price-balance);
+    const fee=feeExempt?0:cents(balance*VA.fundingFeePct({purpose:'assumption'})/100);
+    const months=Math.max(1,Math.round(pos(monthsLeft)));
+    const pi=payment(balance,pos(rate),months);
+    return {gap,fee,processingFee:cents(pos(processingFee)),pi,months,loan:balance,entitlementUsed:cents(balance*0.25)};
+  }
+
+  /* Cash-out refinance. cashWanted 0 = take the most allowed. Costs come out of the new loan. */
+  function cashOutRefi({value,payoff,curRate,curMonthsLeft,maxLtv,cashWanted=0,loanType='conventional',vaFirstUse=true,vaExempt=false,rate,termYears=30,points=0,closingCosts=0,holdYears=7}){
+    value=pos(value);payoff=pos(payoff);
+    const isVA=loanType==='va';
+    const feePct=isVA?VA.fundingFeePct({purpose:'cashout',firstUse:vaFirstUse,exempt:vaExempt}):0;
+    const cap=value*pos(maxLtv)/100;            // total loan allowed, VA fee included
+    const ptsF=pos(points)/100, cc=pos(closingCosts);
+    // base loan B: total = B*(1+fee); points on total; cash = B - payoff - cc - points.
+    const maxBase=cap/(1+feePct/100);
+    const cashAt=B=>B-payoff-cc-B*(1+feePct/100)*ptsF;
+    let base=maxBase;
+    if(pos(cashWanted)>0){const need=(pos(cashWanted)+payoff+cc)/(1-(1+feePct/100)*ptsF);base=Math.min(maxBase,need);}
+    base=cents(base);
+    const vaFee=cents(base*feePct/100), loan=cents(base+vaFee), pts=cents(loan*ptsF);
+    const cashOut=cents(cashAt(base));
+    const term=Math.round(pos(termYears)*12)||360;
+    const newPI=payment(loan,pos(rate),term), oldPI=payment(payoff,pos(curRate),Math.max(1,Math.round(pos(curMonthsLeft))));
+    // First-year interest, old vs new. What the extra interest costs per dollar of cash taken out.
+    const yr1=(bal,r,n,m)=>{const s=A.schedule(bal,r,n);return A.totalsThrough(s,m).interest;};
+    const oldInt=payoff>0?yr1(payoff,pos(curRate),Math.max(1,Math.round(pos(curMonthsLeft))),12):0;
+    const newInt=loan>0?yr1(loan,pos(rate),term,12):0;
+    const effRate=cashOut>0?(newInt-oldInt+(pts+cc+vaFee)/Math.max(1,pos(holdYears)))/cashOut*100:null;
+    return {cap:cents(cap),base,feePct,vaFee,loan,points:pts,closingCosts:cents(cc),cashOut,ltv:value?loan/value*100:0,newPI,oldPI,change:cents(newPI-oldPI),oldInt,newInt,effRate,short:cashOut<0};
+  }
+
+  /* Investor bridge loan (fix and flip). Interest-only on funds drawn; rehab drawn evenly over rehabMonths. */
+  function bridge({purchase,rehab,arv,ltcPct=90,rehabPct=100,arvCapPct=80,rate,points=1,serviceFee=999,otherClosing=0,months=6,rehabMonths=3}){
+    purchase=pos(purchase);rehab=pos(rehab);arv=pos(arv);
+    const wantInit=purchase*pos(ltcPct)/100, wantRehab=rehab*pos(rehabPct)/100, cap=arv*pos(arvCapPct)/100;
+    let initial=wantInit,holdback=wantRehab,cappedBy='cost';
+    if(wantInit+wantRehab>cap){cappedBy='arv';const cut=wantInit+wantRehab-cap;const fromRehab=Math.min(holdback,cut);holdback-=fromRehab;initial=Math.max(0,initial-(cut-fromRehab));}
+    initial=cents(initial);holdback=cents(holdback);
+    const loan=cents(initial+holdback), pts=cents(loan*pos(points)/100);
+    const r=pos(rate)/1200, m=Math.max(1,Math.round(pos(months))), rm=Math.max(1,Math.round(pos(rehabMonths)));
+    let interest=0;const monthly=[];
+    for(let i=1;i<=m;i++){const drawn=initial+holdback*Math.min(1,i/rm);const it=cents(drawn*r);monthly.push(it);interest+=it;}
+    interest=cents(interest);
+    const fees=cents(pts+pos(serviceFee)+pos(otherClosing));
+    const cashToClose=cents(purchase-initial+fees);
+    const rehabOut=cents(rehab-holdback);      // rehab the lender does not fund
+    const cashIn=cents(cashToClose+rehabOut+interest);
+    return {initial,holdback,loan,cappedBy,ltc:(purchase+rehab)?loan/(purchase+rehab)*100:0,ltarv:arv?loan/arv*100:0,points:pts,fees,interest,monthlyFull:cents(loan*r),monthly,cashToClose,rehabOut,cashIn};
+  }
+
+  /* Rental cash flow. expenseRatio covers taxes, insurance, repairs, vacancy and management. */
+  function rental({rent,expenseRatio=45,pi,taxesYr=0,insYr=0,hoaMo=0}){
+    rent=pos(rent);const exp=cents(rent*pos(expenseRatio)/100), noi=cents(rent-exp);
+    const dscr=pi>0?noi/pi:null;
+    const pitia=cents(pi+pos(taxesYr)/12+pos(insYr)/12+pos(hoaMo));
+    const lenderRatio=pitia>0?rent/pitia:null;
+    return {expenses:exp,noi,cashFlow:cents(noi-pi),dscr,pitia,lenderRatio};
+  }
+
+  /* Buy, rehab on a bridge loan, refinance at a share of ARV, rent. */
+  function brrrr(o){
+    const b=bridge(o);
+    const refiLoan=cents(pos(o.arv)*pos(o.refiLtvPct??75)/100);
+    const refiCosts=cents(refiLoan*pos(o.refiPoints??1)/100+pos(o.refiClosing??3000));
+    const cashBack=cents(refiLoan-refiCosts-b.loan);
+    const cashLeft=cents(b.cashIn-cashBack);
+    const pi=payment(refiLoan,pos(o.refiRate),Math.round(pos(o.refiTermYears??30)*12));
+    const r=rental({rent:o.rent,expenseRatio:o.expenseRatio,pi,taxesYr:o.taxesYr,insYr:o.insYr,hoaMo:o.hoaMo});
+    const annual=cents(r.cashFlow*12);
+    const coc=cashLeft>0?annual/cashLeft*100:null;
+    const allIn=cents(pos(o.purchase)+pos(o.rehab)+b.fees+b.interest+refiCosts);
+    return {bridge:b,refiLoan,refiCosts,cashBack,cashLeft,pi,...r,annualCashFlow:annual,coc,allIn,equity:cents(pos(o.arv)-refiLoan)};
+  }
+
+  /* Residential DSCR: NOI after the expense ratio, divided by P&I. Also solves the price that hits the target. */
+  function dscrLoan({rent,expenseRatio=45,targetDscr=1.2,rate,termYears=30,downPct=25,price,points=1,taxesYr=0,insYr=0,hoaMo=0}){
+    const n=Math.round(pos(termYears)*12)||360, dn=Math.min(99,pos(downPct))/100;
+    const base=rental({rent,expenseRatio,pi:0});
+    const maxPI=targetDscr>0?cents(base.noi/targetDscr):0;
+    const maxLoan=cents(loanFromPayment(maxPI,pos(rate),n));
+    const maxPrice=cents(maxLoan/(1-dn));
+    const loan=cents(pos(price)*(1-dn)), pi=payment(loan,pos(rate),n);
+    const r=rental({rent,expenseRatio,pi,taxesYr,insYr,hoaMo});
+    const cash=cents(pos(price)*dn+loan*pos(points)/100);
+    const coc=cash>0?r.cashFlow*12/cash*100:null;
+    return {noi:base.noi,expenses:base.expenses,maxPI,maxLoan,maxPrice,loan,pi,...r,cash,coc};
+  }
+
+  /* Commercial: gross revenue less vacancy and expenses = NOI. Amortizing loan, DSCR on annual debt service. */
+  function commercial({grossYr,vacancyPct=5,expenseRatio=40,price,ltvPct=75,rate,amortYears=25,points=1,closing=0,targetDscr=1.25,balloonYears=10}){
+    const egi=cents(pos(grossYr)*(1-pos(vacancyPct)/100)), exp=cents(egi*pos(expenseRatio)/100), noi=cents(egi-exp);
+    const n=Math.round(pos(amortYears)*12)||300;
+    const loan=cents(pos(price)*pos(ltvPct)/100), pi=payment(loan,pos(rate),n), ds=cents(pi*12);
+    const dscr=ds>0?noi/ds:null, cap=pos(price)?noi/pos(price)*100:0, debtYield=loan?noi/loan*100:0;
+    const maxDS=targetDscr>0?noi/targetDscr:0, maxLoan=cents(loanFromPayment(maxDS/12,pos(rate),n));
+    const cashFlow=cents(noi-ds), pts=cents(loan*pos(points)/100), cash=cents(pos(price)-loan+pts+pos(closing));
+    const coc=cash>0?cashFlow/cash*100:null;
+    const bm=Math.min(n,Math.round(pos(balloonYears)*12));
+    const balloon=bm>0&&bm<n?A.totalsThrough(A.schedule(loan,pos(rate),n),bm).balance:0;
+    return {egi,vacancy:cents(pos(grossYr)-egi),expenses:exp,noi,cap,loan,pi,ds,dscr,debtYield,maxLoan,maxLoanPrice:pos(ltvPct)?cents(maxLoan/(pos(ltvPct)/100)):0,cashFlow,points:pts,cash,coc,balloon,balloonMonths:bm};
+  }
+
+  const api={loanFromPayment,buydown,priceCutEquivalent,entitlementDown,assumption,cashOutRefi,bridge,rental,brrrr,dscrLoan,commercial};
+  if(node)module.exports=api;else root.LFDInvest=api;
+})(typeof globalThis!=='undefined'?globalThis:this);
+
+</script>
+<script>
+/* Screen code for the 2-1 buydown, VA assumption, refinance, investor bridge, BRRRR, DSCR and commercial tabs.
+   All math is in core/investor.js and core/deal.js. Helpers (el, cell, money, ...) come from app.js. */
+const MORE_DEFAULTS={
+  bd:{steps:'2-1',payer:'seller'},
+  as:{price:450000,balance:300000,rate:2.75,yearsLeft:25,newRate:null,entitlement:'full',entitlementAmt:50000,substitute:'yes',processingFee:300,feeExempt:false,closing:0},
+  rf:{value:500000,payoff:250000,curRate:3,yearsLeft:25,loanType:'conventional',maxLtv:80,cashWanted:0,rate:null,termYears:30,points:0,closingCosts:5000},
+  br:{purchase:200000,rehab:50000,arv:320000,ltcPct:90,rehabPct:100,arvCapPct:80,rate:9.5,points:1,serviceFee:999,otherClosing:2500,months:6,rehabMonths:3,sellPct:6,
+      rent:2600,expenseRatio:45,refiLtvPct:75,refiRate:7.5,refiPoints:1,refiClosing:3000,refiTermYears:30,insYr:1500},
+  ds:{rent:2400,expenseRatio:45,targetDscr:1.2,price:300000,downPct:25,rate:7.5,termYears:30,points:1,insYr:1500},
+  cm:{grossYr:120000,vacancyPct:5,expenseRatio:40,price:1000000,ltvPct:75,rate:7,amortYears:25,points:1,closing:0,targetDscr:1.25,balloonYears:10}
+};
+const IV=LFDInvest;
+let viewUpdate=null;
+function moreState(saved){const out={};for(const k in MORE_DEFAULTS)out[k]={...MORE_DEFAULTS[k],...((saved&&saved[k])||{})};return out;}
+const resetTab=k=>el('button',{type:'button',class:'linkbtn',onclick:()=>{S[k]={...MORE_DEFAULTS[k]};persist();render();}},'Reset this tab');
+const resultCard=(cap,id)=>el('section',{class:'panel result','aria-live':'polite'},
+  el('div',{class:'rtop'},el('span',{class:'paycap',id:id+'-cap'},cap),el('span',{class:'badge',id:id+'-badge'})),
+  el('div',{class:'pay',id:id+'-big'}),el('div',{class:'chips',id:id+'-chips'}),el('div',{id:id+'-rows'}));
+const chipsHTML=list=>list.map(([k,v])=>`<span><em>${k}</em> ${v}</span>`).join('');
+const setHTML=(id,h)=>{const e=$(id);if(e)e.innerHTML=h;};
+const setText=(id,t)=>{const e=$(id);if(e)e.textContent=t;};
+const ratio=x=>x==null||!Number.isFinite(x)?'n/a':x.toFixed(2);
+const pctOrNA=(x,d=1)=>x==null||!Number.isFinite(x)?'n/a':pct(x,d);
+const moneyCell=(label,obj,key,opts={})=>cell({label,get:()=>obj[key],set:n=>obj[key]=n,max:()=>roomFor(opts.room||1000000,obj[key]),step:opts.step||1000,prefix:'$',kind:'money',...opts});
+const pctCell=(label,obj,key,opts={})=>cell({label,get:()=>obj[key],set:n=>obj[key]=Math.min(opts.cap??100,n),max:opts.max??100,step:opts.step||0.125,suffix:'%',...opts});
+const sourceLine=html=>el('p',{class:'hint',html});
+
+/* ---------- 2-1 buydown ---------- */
+function buydownView(){
+  const b=S.bd,d=S.deal,o=loan0();
+  const res=resultCard('Buydown cost','bd');
+  const g=el('div',{class:'grid'});
+  g.append(selCell('Who pays for it',[['seller','Seller'],['lender','Lender credit'],['builder','Builder'],['buyer','Buyer']],b.payer,v=>b.payer=v));
+  if(adv())g.append(selCell('Buydown type',[['2-1','2-1 (two years)'],['1-0','1-0 (one year)'],['3-2-1','3-2-1 (three years)']],b.steps,v=>b.steps=v));
+  const yrsTbl=el('table',{class:'cmp',style:'margin-top:10px'});
+  const inputs=el('section',{class:'panel inputs'},
+    el('p',{class:'subtext',id:'bd-loan'}),g,
+    el('div',{class:'cmpwrap',style:'margin-top:10px'},yrsTbl),
+    el('div',{class:'verdict',id:'bd-verdict'}),
+    el('p',{class:'hint'},'Change the price, rate, term, taxes or insurance on the Loan data tab. Most lenders qualify you at the full note rate, not the year-one rate. Money left in the buydown account if you sell or refinance early usually goes toward your payoff; ask the lender.'),
+    resetTab('bd'));
+  viewUpdate=()=>{
+    const steps=b.steps==='1-0'?[1]:b.steps==='3-2-1'?[3,2,1]:[2,1];
+    const r=D.analyze(d,o),bd=IV.buydown({loan:r.loan,rate:r.rate,termMonths:r.term,steps});
+    const extra=r.piti-r.pi;
+    setText('bd-loan',`Uses the loan on Loan data: ${money(r.loan)} at ${pct(r.rate,3)} for ${r.term/12} years.`);
+    setText('bd-big',money(bd.cost));
+    setText('bd-badge',b.steps.toUpperCase()+' · '+pct(bd.costPct,2)+' OF LOAN');
+    setHTML('bd-chips',chipsHTML([['Year 1 payment',money(bd.years[0].pi+extra,2)],['Full payment',money(r.piti,2)]]));
+    const cols=[...bd.years.map(y=>['Year '+y.year,y.rate,y.pi]),['Year '+(bd.years.length+1)+' on',r.rate,bd.note]];
+    yrsTbl.innerHTML='<thead><tr><th></th>'+cols.map(c=>`<th scope="col">${c[0]}</th>`).join('')+'</tr></thead><tbody>'+
+      '<tr><th scope="row">Rate</th>'+cols.map(c=>`<td>${pct(c[1],3)}</td>`).join('')+'</tr>'+
+      '<tr><th scope="row">Principal and interest</th>'+cols.map(c=>`<td>${money(c[2],2)}</td>`).join('')+'</tr>'+
+      '<tr class="piti"><th scope="row">Monthly payment (PITI)</th>'+cols.map(c=>`<td class="cpay">${money(c[2]+extra,2)}</td>`).join('')+'</tr>'+
+      '<tr><th scope="row">Saved each month</th>'+cols.map(c=>`<td>${c[2]<bd.note?money(bd.note-c[2],2):'None'}</td>`).join('')+'</tr></tbody>';
+    const who={seller:'The seller',lender:'The lender',builder:'The builder',buyer:'You'}[b.payer];
+    let limit='';
+    if(b.payer==='seller'||b.payer==='builder'){
+      if(d.loanType==='va')limit=` VA counts a seller-paid buydown toward its 4% seller concession limit (${money(r.price*0.04)} on this price).`;
+      else{const lim=r.baseLtv>90?3:r.baseLtv>75?6:9;limit=` On a conventional loan at ${pct(r.baseLtv,1)} LTV, seller contributions are capped at ${lim}% (${money(r.price*lim/100)}), closing costs included.`;}
+    }
+    const cut=IV.priceCutEquivalent({cost:bd.cost,loan:r.loan,loanShare:r.price?r.loan/r.price:1,rate:r.rate,termMonths:r.term});
+    let h=`<p>${who} pays <strong>${money(bd.cost)}</strong> upfront to lower your payment by ${money(bd.years[0].save,2)} a month in year 1${bd.years[1]?` and ${money(bd.years[1].save,2)} in year 2`:''}${bd.years[2]?` and ${money(bd.years[2].save,2)} in year 3`:''}.${limit}</p>`;
+    h+=`<p>The same ${money(bd.cost)} as a price cut would lower the payment by about ${money(bd.note-cut.pi,2)} a month for the life of the loan instead.</p>`;
+    setHTML('bd-verdict',h);
+    setHTML('bd-rows','');
+  };
+  return el('div',{class:'loanwrap'},res,inputs);
+}
+
+/* ---------- VA assumption ---------- */
+function assumeView(){
+  const a=S.as,d=S.deal;
+  if(a.newRate==null)a.newRate=D.suggestedRate('va',30,pmms(),S.offsets);
+  const g=el('div',{class:'grid'});
+  g.append(moneyCell('Purchase price',a,'price',{step:5000}));
+  g.append(moneyCell('Existing VA loan balance',a,'balance',{step:5000}));
+  g.append(pctCell('Existing rate',a,'rate',{max:8,cap:25}));
+  g.append(cell({label:'Years left on it',get:()=>a.yearsLeft,set:n=>a.yearsLeft=Math.min(30,Math.max(1,n)),min:1,max:30,step:1,suffix:' yr'}));
+  g.append(pctCell('New VA loan rate',a,'newRate',{max:12,cap:25}));
+  g.append(selCell('Buyer\u2019s VA entitlement',[['full','Full (no VA loan open)'],['partial','Partial (VA loan still open)'],['none','Not a veteran']],a.entitlement,v=>{a.entitlement=v;if(v==='none')a.substitute='no';}));
+  if(a.entitlement==='partial')g.append(moneyCell('Remaining entitlement (from COE)',a,'entitlementAmt',{step:1000,room:200000,hint:'25% of the county loan limit minus what is tied up in open VA loans.'}));
+  if(a.entitlement!=='none')g.append(selCell('Substitute entitlement on the assumption',[['yes','Yes'],['no','No']],a.substitute,v=>a.substitute=v));
+  g.append(selCell('VA loan history (for new loans)',[['true','First use'],['false','Used VA before']],d.vaFirstUse,v=>d.vaFirstUse=v==='true'));
+  const advBox=adv()?el('div',{class:'special-box'},el('div',{class:'special-title'},'ADVANCED'),el('div',{class:'grid'},
+    moneyCell('Assumption processing fee',a,'processingFee',{step:25,room:1000}),
+    moneyCell('Title and other closing costs',a,'closing',{step:100,room:15000}),
+    el('div',{class:'cell checks'},check('Funding fee exempt',a.feeExempt,v=>a.feeExempt=v)))):null;
+  const tbl=el('table',{class:'cmp'}),cg=el('colgroup',{},el('col',{class:'lab'}));[0,1,2].forEach(i=>cg.append(el('col',{style:`background:${TINTS[i]}`})));tbl.append(cg);
+  const w=el('div',{});
+  w.append(el('section',{class:'panel inputs'},g,el('p',{class:'hint'},'Taxes, insurance and HOA come from the Loan data tab. Loan B puts the same cash as the equity gap down on a new VA loan.'),advBox));
+  w.append(el('div',{class:'cmpwrap',style:'margin-top:12px'},tbl));
+  w.append(el('section',{class:'panel',style:'margin-top:12px'},el('div',{class:'grid'},cell({label:"Years you'll keep the home",get:()=>d.holdYears,set:n=>d.holdYears=Math.min(30,Math.max(1,Math.round(n))),min:1,max:30,step:1,suffix:' yr',slider:false})),el('div',{class:'verdict',id:'as-verdict'}),resetTab('as')));
+  viewUpdate=()=>{
+    const ent=a.entitlement==='partial'?a.entitlementAmt:a.entitlement==='full'?null:0;
+    const as=IV.assumption({price:a.price,balance:a.balance,rate:a.rate,monthsLeft:a.yearsLeft*12,processingFee:a.processingFee,feeExempt:a.feeExempt||d.vaExempt});
+    const offer={rate:a.newRate,points:0,lenderFees:loan0().lenderFees,lenderCredit:0,termYears:30};
+    const base={...d,price:a.price,loanType:'va',appraisal:0,sellerCredit:0,thirdPartyCosts:a.closing,vaExempt:a.feeExempt||d.vaExempt};
+    const rB=D.analyze({...base,down:as.gap},offer);
+    const cDown=a.entitlement==='none'?null:IV.entitlementDown(a.price,ent);
+    const rC=D.analyze({...base,down:cDown||0},offer);
+    const hold=Math.max(1,Math.round(d.holdYears*12));
+    const schA=LFDAmort.schedule(as.loan,a.rate,as.months),hA=LFDAmort.totalsThrough(schA,Math.min(hold,as.months));
+    const ti=rB.taxMo+rB.insMo+rB.floodMo+rB.hoaMo;
+    const cashNew=r=>r.down+r.vaCash+r.lenderNet+r.thirdParty;
+    const cols=[
+      {name:'Loan A: assume',loan:as.loan,rate:a.rate,term:as.months,pi:as.pi,piti:as.pi+ti,down:as.gap,fee:as.fee,other:as.processingFee+a.closing,cash:as.gap+as.fee+as.processingFee+a.closing,cost:hA.interest+as.fee+as.processingFee,bal:hA.balance},
+      {name:'Loan B: new VA, same cash down',loan:rB.loan,rate:rB.rate,term:rB.term,pi:rB.pi,piti:rB.piti,down:rB.down,fee:rB.vaFee,other:rB.lenderNet+rB.thirdParty,cash:cashNew(rB),cost:rB.costOverHold,bal:rB.hold.balance},
+      {name:cDown?'Loan C: new VA, least down':'Loan C: new VA, $0 down',loan:rC.loan,rate:rC.rate,term:rC.term,pi:rC.pi,piti:rC.piti,down:rC.down,fee:rC.vaFee,other:rC.lenderNet+rC.thirdParty,cash:cashNew(rC),cost:rC.costOverHold,bal:rC.hold.balance}
+    ];
+    const nonVet=a.entitlement==='none';
+    const best=k=>cols.reduce((b,c,i)=>c[k]<cols[b][k]-0.004?i:b,0);
+    const bc=best('cost'),bp=best('piti'),bcash=best('cash');
+    const row=(label,f,cls)=>`<tr class="${cls||''}"><th scope="row">${label}</th>${cols.map((c,i)=>`<td${cls==='piti'?' class="cpay"':''}>${f(c,i)}</td>`).join('')}</tr>`;
+    let h='<thead><tr><th></th>'+cols.map((c,i)=>`<th scope="col" class="${i===bc?'win':''}"><div class="cname" style="border:0">${c.name}</div><div class="ctags">${[i===bc?'<span class="tag gold">Lowest cost</span>':'',i===bcash?'<span class="tag">Least cash</span>':'',i===bp?'<span class="tag">Lowest payment</span>':''].join('')}</div></th>`).join('')+'</tr></thead><tbody>';
+    h+=row('Loan amount',c=>money(c.loan));
+    h+=row('Rate',c=>pct(c.rate,3));
+    h+=row('Term',c=>yrs(c.term));
+    h+=row('Monthly payment (PITI)',c=>money(c.piti,2),'piti');
+    h+=row('Principal and interest',c=>money(c.pi,2));
+    h+=row('Down payment or equity gap',c=>money(c.down));
+    h+=row('VA funding fee',(c,i)=>money(c.fee)+(i===0?' (0.5%)':' financed'));
+    h+=row('Other loan and title costs',c=>money(c.other));
+    h+=row('Cash to close (before prepaids)',c=>money(c.cash),'em');
+    h+=row('Balance after '+yrs(hold),c=>money(c.bal));
+    h+=row('Cost over '+yrs(hold),c=>money(c.cost),'total');
+    const nA=[],nC=[];
+    if(nonVet)nA.push('No substitution: the seller\u2019s entitlement stays tied to this loan until it is paid off.');
+    else if(a.substitute==='yes'){
+      if(ent==null)nA.push(`Uses about ${money(as.entitlementUsed)} of your entitlement while this loan is open.`);
+      else{const left=ent-as.entitlementUsed;nA.push(left>=0?`Uses ${money(as.entitlementUsed)} of your ${money(ent)}; ${money(left)} left for a future VA loan.`:`<span class="warn">Needs ${money(as.entitlementUsed)} of entitlement and you have ${money(ent)}. Substitution may not be possible.</span>`);}
+      nA.push('The seller gets their entitlement back.');
+    }else nA.push('Your entitlement stays free. The seller\u2019s stays tied to this loan.');
+    if(as.months!==360)nA.push(`Pays off in ${yrs(as.months)}, so part of the lower cost is the shorter payoff.`);
+    if(nonVet)nC.push('Needs VA eligibility. Shown for comparison only.');
+    else if(cDown)nC.push(`With ${money(ent)} of entitlement left, the lender needs ${money(cDown)} down.`);
+    if(rB.feePct<rC.feePct)nC.push(`Funding fee ${pct(rC.feePct)} vs ${pct(rB.feePct)} on Loan B.`);
+    h+=`<tr class="notes"><th scope="row">Notes</th><td><div class="cnotes">${nA.join('<br>')}</div></td><td><div class="cnotes">Funding fee ${pct(rB.feePct)} at ${pct(rB.downPct,1)} down.${nonVet?'<br>Needs VA eligibility. Shown for comparison only.':''}</div></td><td><div class="cnotes">${nC.join('<br>')}</div></td></tr></tbody>`;
+    tbl.innerHTML=cg.outerHTML+h;
+    const sorted=cols.map((c,i)=>[c.cost,i]).sort((x,y)=>x[0]-y[0]);
+    let v=`<p><strong>${cols[bc].name.split(':')[0]}</strong> costs the least over ${yrs(hold)}: ${money(cols[bc].cost)}, ${money(sorted[1][0]-sorted[0][0])} less than ${cols[sorted[1][1]].name.split(':')[0]}.</p>`;
+    v+=`<p>Assuming saves ${money(cols[1].piti-cols[0].piti,2)} a month against Loan B with the same cash, and needs ${money(cols[0].cash-cols[2].cash)} more cash at closing than Loan C.</p>`;
+    setHTML('as-verdict',v);
+  };
+  return w;
+}
+
+/* ---------- Refinance (cash-out) ---------- */
+function refiView(){
+  const f=S.rf,d=S.deal;
+  if(f.rate==null)f.rate=D.suggestedRate(f.loanType,f.termYears,pmms(),S.offsets);
+  const res=resultCard('Cash to you','rf');
+  const g=el('div',{class:'grid'});
+  g.append(moneyCell('Home value',f,'value',{step:5000}));
+  g.append(moneyCell('Current loan balance',f,'payoff',{step:5000}));
+  g.append(pctCell('Current rate',f,'curRate',{max:10,cap:25}));
+  g.append(cell({label:'Years left on current loan',get:()=>f.yearsLeft,set:n=>f.yearsLeft=Math.min(40,Math.max(1,n)),min:1,max:30,step:1,suffix:' yr'}));
+  g.append(selCell('New loan type',[['conventional','Conventional'],['va','VA']],f.loanType,v=>{f.loanType=v;f.maxLtv=v==='va'?90:80;}));
+  g.append(selCell('New term',termOpts,f.termYears,v=>f.termYears=+v));
+  g.append(pctCell('New rate',f,'rate',{max:12,cap:25}));
+  g.append(pctCell('Max loan-to-value',f,'maxLtv',{step:1,cap:100,hint:f.loanType==='va'?'VA allows up to 100%; many lenders stop at 90%.':'Conventional cash-out on a home you live in tops out at 80%.'}));
+  g.append(moneyCell('Cash you want (0 = the most)',f,'cashWanted',{step:5000,room:200000}));
+  g.append(moneyCell('Closing costs',f,'closingCosts',{step:250,room:15000}));
+  if(f.loanType==='va')g.append(selCell('VA loan history',[['true','First use'],['false','Used VA before']],d.vaFirstUse,v=>d.vaFirstUse=v==='true'));
+  const advBox=adv()?el('div',{class:'special-box'},el('div',{class:'special-title'},'ADVANCED'),el('div',{class:'grid'},pctCell('Points',f,'points',{max:4,cap:10}),
+    cell({label:"Years you'll keep the loan",get:()=>d.holdYears,set:n=>d.holdYears=Math.min(30,Math.max(1,Math.round(n))),min:1,max:30,step:1,suffix:' yr',slider:false}))):null;
+  const inputs=el('section',{class:'panel inputs'},g,advBox,el('div',{class:'verdict',id:'rf-verdict'}),el('p',{class:'hint'},'Closing costs and points come out of the new loan. Cash is before taxes, prepaids and escrow.'),resetTab('rf'));
+  viewUpdate=()=>{
+    const r=IV.cashOutRefi({value:f.value,payoff:f.payoff,curRate:f.curRate,curMonthsLeft:f.yearsLeft*12,maxLtv:f.maxLtv,cashWanted:f.cashWanted,loanType:f.loanType,vaFirstUse:d.vaFirstUse,vaExempt:d.vaExempt,rate:f.rate,termYears:f.termYears,points:f.points,closingCosts:f.closingCosts,holdYears:d.holdYears});
+    setText('rf-big',r.short?'None':money(r.cashOut));
+    setText('rf-badge',(f.loanType==='va'?'VA':'CONV')+' · '+pct(r.ltv,1)+' LTV');
+    setHTML('rf-chips',chipsHTML([['New loan',money(r.loan)],['New P&I',money(r.newPI,2)],['Change',(r.change>=0?'+':'-')+money(Math.abs(r.change),2)+'/mo']]));
+    const rows=[['Most you can borrow ('+pct(f.maxLtv,0)+' of value)',money(r.cap)],['Pays off current loan','-'+money(f.payoff)],['Closing costs','-'+money(r.closingCosts)]];
+    if(r.points)rows.push(['Points','-'+money(r.points)]);
+    if(r.vaFee)rows.push(['VA funding fee ('+pct(r.feePct)+', financed)',money(r.vaFee)]);
+    rows.push(['Cash to you',r.short?'<span class="warn">Not enough equity</span>':money(r.cashOut),'total'],['Payment today (P&I)',money(r.oldPI,2)],['New payment (P&I)',money(r.newPI,2)]);
+    setHTML('rf-rows',rowsHTML(rows));
+    let v='';
+    if(r.short)v=`<p class="warn">At ${pct(f.maxLtv,0)} of value there isn't enough equity to pay off ${money(f.payoff)} and the costs.</p>`;
+    else{
+      v=`<p>You'd take out <strong>${money(r.cashOut)}</strong> and your principal and interest goes ${r.change>=0?'up':'down'} ${money(Math.abs(r.change),2)} a month.</p>`;
+      if(r.effRate!=null&&r.oldPI>0)v+=`<p>Interest in the first year goes from ${money(r.oldInt)} to ${money(r.newInt)}. Counting that and the costs spread over ${yrs(d.holdYears*12)}, the cash costs about <strong>${pct(r.effRate,1)} a year</strong>. Compare that with a HELOC or second mortgage before giving up a ${pct(f.curRate,3)} rate.</p>`;
+    }
+    setHTML('rf-verdict',v);
+  };
+  return el('div',{class:'loanwrap'},res,inputs);
+}
+
+/* ---------- Investor bridge (Kiavi) ---------- */
+function kiaviNote(){const k=T.kiavi;return sourceLine(`Kiavi terms from <a href="${k.bridge.url}" target="_blank" rel="noopener noreferrer">kiavi.com</a>, checked ${fmtDate(k.checked)}: ${k.bridge.summary} Points, fees and the rate here are placeholders until you have a quote.`);}
+function investorCard(){const p=el('div',{style:'margin-top:12px'});
+  // Public builds leave out a paid referral until its link and amounts are filled in.
+  P.investor.filter(pt=>!(globalThis.LFD_PUBLIC&&pt.compensated&&!(pt.link&&pt.weGet))).forEach(pt=>p.append(partnerCard(pt)));return p;}
+function bridgeView(){
+  const b=S.br;
+  const res=resultCard('Bridge loan amount','bl');
+  const g=el('div',{class:'grid'});
+  g.append(moneyCell('Purchase price',b,'purchase',{step:5000}));
+  g.append(moneyCell('Rehab budget',b,'rehab',{step:1000,room:200000}));
+  g.append(moneyCell('After-repair value (ARV)',b,'arv',{step:5000}));
+  g.append(pctCell('Interest rate',b,'rate',{max:15,cap:25}));
+  g.append(pctCell('Origination points',b,'points',{max:4,cap:10}));
+  g.append(cell({label:'Months until sold or refinanced',get:()=>b.months,set:n=>b.months=Math.min(24,Math.max(1,Math.round(n))),min:1,max:24,step:1}));
+  const advBox=adv()?el('div',{class:'special-box'},el('div',{class:'special-title'},'ADVANCED'),el('div',{class:'grid'},
+    pctCell('Loan to purchase price',b,'ltcPct',{step:1,max:100}),pctCell('Rehab financed',b,'rehabPct',{step:5,max:100}),pctCell('Max loan to ARV',b,'arvCapPct',{step:1,max:90}),
+    moneyCell('Lender service fee',b,'serviceFee',{step:50,room:5000}),moneyCell('Title and other closing costs',b,'otherClosing',{step:100,room:15000}),
+    cell({label:'Months of rehab (draws)',get:()=>b.rehabMonths,set:n=>b.rehabMonths=Math.min(24,Math.max(1,Math.round(n))),min:1,max:12,step:1}),
+    pctCell('Selling costs if you flip',b,'sellPct',{step:0.5,max:12}))):null;
+  const inputs=el('section',{class:'panel inputs'},g,advBox,el('div',{class:'verdict',id:'bl-verdict'}),kiaviNote(),
+    el('p',{class:'hint'},'Interest-only on money drawn. Rehab money is drawn evenly over the rehab months after inspections.'),investorCard(),resetTab('br'));
+  viewUpdate=()=>{
+    const r=IV.bridge(b);
+    setText('bl-big',money(r.loan));
+    setText('bl-badge',pct(r.ltc,1)+' LTC · '+pct(r.ltarv,1)+' ARV');
+    setHTML('bl-chips',chipsHTML([['Cash to close',money(r.cashToClose)],['Interest at full draw',money(r.monthlyFull,2)+'/mo']]));
+    const rows=[['At closing (purchase)',money(r.initial)],['Rehab holdback (draws)',money(r.holdback)],['Points',money(r.points)],['Service fee and other closing',money(r.fees-r.points)],
+      ['Cash to close',money(r.cashToClose),'em'],['Rehab you pay yourself',money(r.rehabOut)],['Interest over '+b.months+' months',money(r.interest)],['Your cash in by month '+b.months,money(r.cashIn),'total']];
+    setHTML('bl-rows',rowsHTML(rows));
+    const sell=b.arv*(1-b.sellPct/100), profit=sell-r.loan-r.cashIn;
+    let v=r.cappedBy==='arv'?`<p class="warn">The ${pct(b.arvCapPct,0)} of ARV cap limits the loan, so ${money(r.rehabOut)} of the rehab is on you.</p>`:'';
+    v+=`<p>If you sell at ARV after ${b.months} months, less ${pct(b.sellPct,1)} selling costs, profit is about <strong>${money(profit)}</strong> on ${money(r.cashIn)} of your cash.</p>`;
+    setHTML('bl-verdict',v);
+  };
+  return el('div',{class:'loanwrap'},res,inputs);
+}
+
+/* ---------- BRRRR ---------- */
+function brrrrView(){
+  const b=S.br,d=S.deal;
+  const res=resultCard('Cash left in the deal','bb');
+  const g=el('div',{class:'grid'});
+  g.append(moneyCell('Purchase price',b,'purchase',{step:5000}));
+  g.append(moneyCell('Rehab budget',b,'rehab',{step:1000,room:200000}));
+  g.append(moneyCell('After-repair value (ARV)',b,'arv',{step:5000}));
+  g.append(moneyCell('Monthly rent',b,'rent',{step:50,room:5000}));
+  g.append(pctCell('Expense ratio',b,'expenseRatio',{step:1,max:70,hint:'Taxes, insurance, repairs, vacancy and management as a share of rent.'}));
+  g.append(pctCell('Refinance at % of ARV',b,'refiLtvPct',{step:1,max:85}));
+  g.append(pctCell('Refinance rate',b,'refiRate',{max:12,cap:25}));
+  g.append(cell({label:'Months until refinance',get:()=>b.months,set:n=>b.months=Math.min(24,Math.max(1,Math.round(n))),min:1,max:24,step:1}));
+  const advBox=adv()?el('div',{class:'special-box'},el('div',{class:'special-title'},'ADVANCED'),el('div',{class:'grid'},
+    pctCell('Refinance points',b,'refiPoints',{max:4,cap:10}),moneyCell('Refinance closing costs',b,'refiClosing',{step:250,room:15000}),
+    selCell('Refinance term',[[30,'30 years'],[25,'25 years'],[20,'20 years']],b.refiTermYears,v=>b.refiTermYears=+v),
+    moneyCell('Insurance per year (for lender ratio)',b,'insYr',{step:50,room:6000}))):null;
+  const inputs=el('section',{class:'panel inputs'},g,advBox,el('div',{class:'verdict',id:'bb-verdict'}),
+    sourceLine(`Bridge terms (rate ${pct(b.rate,2)}, ${pct(b.points,2)} points, ${pct(b.ltcPct,0)} of purchase, ${pct(b.rehabPct,0)} of rehab) come from the Investor bridge tab. Kiavi's DSCR rental loan goes up to ${T.kiavi.dscr.maxLtv}% LTV and allows cash-out after ${T.kiavi.dscr.seasoningDays} days, per <a href="${T.kiavi.dscr.url}" target="_blank" rel="noopener noreferrer">kiavi.com</a>.`),
+    investorCard(),resetTab('br'));
+  viewUpdate=()=>{
+    const taxesYr=b.arv*d.taxRate/100;
+    const r=IV.brrrr({...b,taxesYr});
+    setText('bb-big',r.cashLeft<=0?money(0):money(r.cashLeft));
+    setText('bb-badge',r.cashLeft<=0?'ALL CASH BACK':'DSCR '+ratio(r.dscr));
+    setHTML('bb-chips',chipsHTML([['Cash flow',money(r.cashFlow,2)+'/mo'],['Cash-on-cash',r.cashLeft<=0?'Infinite':pctOrNA(r.coc)],['DSCR',ratio(r.dscr)]]));
+    const rows=[['Your cash in (bridge tab)',money(r.bridge.cashIn)],['Refinance loan ('+pct(b.refiLtvPct,0)+' of ARV)',money(r.refiLoan)],['Refinance costs','-'+money(r.refiCosts)],['Pays off bridge loan','-'+money(r.bridge.loan)],
+      [r.cashBack>=0?'Cash back to you':'Cash you bring to refinance',money(Math.abs(r.cashBack)),'em'],['Cash left in the deal',r.cashLeft<=0?money(0)+' (you pulled out '+money(-r.cashLeft)+' extra)':money(r.cashLeft),'total'],
+      ['Rent',money(b.rent,2)],['Expenses ('+pct(b.expenseRatio,0)+')','-'+money(r.expenses,2)],['Net operating income',money(r.noi,2)],['Principal and interest','-'+money(r.pi,2)],['Monthly cash flow',money(r.cashFlow,2),'total'],
+      ['Equity left at ARV',money(r.equity)]];
+    setHTML('bb-rows',rowsHTML(rows));
+    let v=`<p>All in at ${money(r.allIn)} against an ARV of ${money(b.arv)}. ${r.cashLeft<=0?'The refinance returns all your cash.':`You leave ${money(r.cashLeft)} in the deal${r.annualCashFlow>=0?` for ${money(r.annualCashFlow)} a year in cash flow.`:`, and the rent falls ${money(-r.annualCashFlow)} a year short of expenses and the payment.`}`}</p>`;
+    v+=`<p>DSCR on NOI is ${ratio(r.dscr)}. Kiavi's way (rent \u00f7 payment with taxes and insurance) gives ${ratio(r.lenderRatio)}; Kiavi goes as low as ${T.kiavi.dscr.minDscr}.</p>`;
+    setHTML('bb-verdict',v);
+  };
+  return el('div',{class:'loanwrap'},res,inputs);
+}
+
+/* ---------- DSCR (30-year residential) ---------- */
+function dscrView(){
+  const s=S.ds,d=S.deal;
+  const res=resultCard('Highest price for your target DSCR','ds');
+  const g=el('div',{class:'grid'});
+  g.append(moneyCell('Monthly rent',s,'rent',{step:50,room:5000}));
+  g.append(pctCell('Expense ratio',s,'expenseRatio',{step:1,max:70,hint:'Taxes, insurance, repairs, vacancy and management as a share of rent.'}));
+  g.append(cell({label:'Target DSCR',get:()=>s.targetDscr,set:n=>s.targetDscr=Math.min(3,n),max:2,step:0.05,slider:false}));
+  g.append(moneyCell('Purchase price',s,'price',{step:5000}));
+  g.append(pctCell('Down payment',s,'downPct',{step:1,max:50}));
+  g.append(pctCell('Interest rate',s,'rate',{max:12,cap:25}));
+  const advBox=adv()?el('div',{class:'special-box'},el('div',{class:'special-title'},'ADVANCED'),el('div',{class:'grid'},
+    pctCell('Points',s,'points',{max:4,cap:10}),selCell('Term',[[30,'30 years'],[25,'25 years'],[20,'20 years']],s.termYears,v=>s.termYears=+v),
+    moneyCell('Insurance per year (for lender ratio)',s,'insYr',{step:50,room:6000}))):null;
+  const inputs=el('section',{class:'panel inputs'},g,advBox,el('div',{class:'verdict',id:'ds-verdict'}),
+    sourceLine(`DSCR here = net operating income \u00f7 principal and interest. Kiavi figures it as rent \u00f7 (principal, interest, taxes, insurance and HOA), up to ${T.kiavi.dscr.maxLtv}% LTV, from ${pct(T.kiavi.dscr.ratesFrom,3)}, per <a href="${T.kiavi.dscr.url}" target="_blank" rel="noopener noreferrer">kiavi.com</a>. Taxes use the Loan data city rate.`),resetTab('ds'));
+  viewUpdate=()=>{
+    const taxesYr=s.price*d.taxRate/100;
+    const r=IV.dscrLoan({...s,taxesYr});
+    setText('ds-big',money(r.maxPrice));
+    setText('ds-badge','AT '+ratio(s.targetDscr)+' · '+pct(s.downPct,0)+' DOWN');
+    setHTML('ds-chips',chipsHTML([['NOI',money(r.noi,2)+'/mo'],['Max P&I',money(r.maxPI,2)],['Max loan',money(r.maxLoan)]]));
+    const rows=[['At '+money(s.price)+': loan',money(r.loan)],['Principal and interest',money(r.pi,2)],['DSCR (NOI \u00f7 P&I)',ratio(r.dscr),'em'],['Lender ratio (rent \u00f7 PITIA)',ratio(r.lenderRatio)],
+      ['Monthly cash flow',money(r.cashFlow,2)],['Cash in (down and points)',money(r.cash)],['Cash-on-cash',pctOrNA(r.coc)]];
+    setHTML('ds-rows',rowsHTML(rows));
+    const ok=r.dscr!=null&&r.dscr>=s.targetDscr-1e-9;
+    setHTML('ds-verdict',`<p>${ok?`At ${money(s.price)} the DSCR is <strong>${ratio(r.dscr)}</strong>, above your ${ratio(s.targetDscr)} target.`:`At ${money(s.price)} the DSCR is <strong class="warn">${ratio(r.dscr)}</strong>, under your ${ratio(s.targetDscr)} target. To hit it, pay no more than ${money(r.maxPrice)} or put more down.`}</p>`);
+  };
+  return el('div',{class:'loanwrap'},res,inputs);
+}
+
+/* ---------- Commercial ---------- */
+function commView(){
+  const c=S.cm;
+  const res=resultCard('Debt service coverage (DSCR)','cm');
+  const g=el('div',{class:'grid'});
+  g.append(moneyCell('Gross revenue per year',c,'grossYr',{step:5000,room:500000}));
+  g.append(pctCell('Vacancy and credit loss',c,'vacancyPct',{step:1,max:30}));
+  g.append(pctCell('Expense ratio',c,'expenseRatio',{step:1,max:80,hint:'Operating expenses as a share of collected revenue.'}));
+  g.append(moneyCell('Purchase price',c,'price',{step:25000,room:5000000}));
+  g.append(pctCell('Loan-to-value',c,'ltvPct',{step:1,max:90}));
+  g.append(pctCell('Interest rate',c,'rate',{max:12,cap:25}));
+  g.append(cell({label:'Amortization',get:()=>c.amortYears,set:n=>c.amortYears=Math.min(40,Math.max(1,Math.round(n))),min:1,max:30,step:1,suffix:' yr'}));
+  g.append(pctCell('Points',c,'points',{max:4,cap:10}));
+  g.append(cell({label:'Target DSCR',get:()=>c.targetDscr,set:n=>c.targetDscr=Math.min(3,n),max:2,step:0.05,slider:false}));
+  const advBox=adv()?el('div',{class:'special-box'},el('div',{class:'special-title'},'ADVANCED'),el('div',{class:'grid'},
+    cell({label:'Balloon (loan term)',get:()=>c.balloonYears,set:n=>c.balloonYears=Math.min(40,Math.max(0,Math.round(n))),max:25,step:1,suffix:' yr'}),
+    moneyCell('Closing costs',c,'closing',{step:1000,room:50000}))):null;
+  const inputs=el('section',{class:'panel inputs'},g,advBox,el('div',{class:'verdict',id:'cm-verdict'}),resetTab('cm'));
+  viewUpdate=()=>{
+    const r=IV.commercial(c);
+    setText('cm-big',ratio(r.dscr));
+    const ok=r.dscr!=null&&r.dscr>=c.targetDscr-1e-9;
+    setText('cm-badge',(ok?'MEETS ':'BELOW ')+ratio(c.targetDscr));
+    setHTML('cm-chips',chipsHTML([['NOI',money(r.noi)+'/yr'],['Cap rate',pct(r.cap,2)],['Cash flow',money(r.cashFlow)+'/yr']]));
+    const rows=[['Gross revenue',money(c.grossYr)],['Vacancy and credit loss','-'+money(r.vacancy)],['Expenses ('+pct(c.expenseRatio,0)+')','-'+money(r.expenses)],['Net operating income',money(r.noi),'total'],
+      ['Loan ('+pct(c.ltvPct,0)+')',money(r.loan)],['Annual debt service',money(r.ds)],['Debt yield',pct(r.debtYield,2)],['Cash to close',money(r.cash)],['Cash-on-cash',pctOrNA(r.coc)]];
+    if(r.balloon)rows.push(['Balance due at year '+c.balloonYears,money(r.balloon)]);
+    setHTML('cm-rows',rowsHTML(rows));
+    setHTML('cm-verdict',`<p>${ok?`The loan clears a ${ratio(c.targetDscr)} DSCR.`:`<span class="warn">The loan misses a ${ratio(c.targetDscr)} DSCR.</span>`} The most this NOI supports at ${pct(c.rate,3)} over ${c.amortYears} years is <strong>${money(r.maxLoan)}</strong>; at ${pct(c.ltvPct,0)} LTV that matches a price of ${money(r.maxLoanPrice)}.</p>`);
+  };
+  return el('div',{class:'loanwrap'},res,inputs);
+}
+
+</script>
+<script>
+/* Screen code only. All math is in core/. */
+const T=LFDTables,D=LFDDeal,P=LFDPartners;
+const KEY='loan-flight-deck-v2';
+const $=id=>document.getElementById(id);
+const el=(tag,props={},...kids)=>{const e=document.createElement(tag);for(const [k,v] of Object.entries(props)){if(k==='class')e.className=v;else if(k==='html')e.innerHTML=v;else if(k.startsWith('on'))e[k]=v;else if(v!==undefined&&v!==null)e.setAttribute(k,v);}for(const k of kids.flat())if(k!=null)e.append(k.nodeType?k:document.createTextNode(k));return e;};
+const money=(n,d=0)=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:d,maximumFractionDigits:d}).format(Math.abs(n)<.005?0:n);
+const pct=(n,d=2)=>Number(n).toLocaleString('en-US',{maximumFractionDigits:d})+'%';
+const compact=n=>n>=1e6?'$'+Number((n/1e6).toFixed(2))+'M':n>=1e3?'$'+Number((n/1e3).toFixed(1))+'K':money(n);
+const fmtDate=s=>new Date(s+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+const yrs=m=>m%12===0?(m/12)+(m===12?' year':' years'):m+' months';
+const uid=()=>'f'+Math.random().toString(36).slice(2,8);
+
+function sampleOffers(){
+  const r30=T.pmms.rate30,r15=T.pmms.rate15;
+  return [
+    {name:'Loan A',rate:r30,points:0,lenderFees:1500,lenderCredit:0,termYears:30},
+    {name:'Loan B',rate:Math.round((r30-0.25)*1000)/1000,points:1,lenderFees:1500,lenderCredit:0,termYears:30},
+    {name:'Loan C',rate:r15,points:0,lenderFees:1500,lenderCredit:0,termYears:15}
+  ];
+}
+function defaults(){
+  return {mode:'basic',tab:'loan',selected:0,downMode:'percent',showPartner:'both',
+    baseline:{rate30:T.pmms.rate30,rate15:T.pmms.rate15,week:T.pmms.week},offsets:{...T.offsets},
+    deal:{price:450000,down:0,loanType:'va',vaFirstUse:true,vaExempt:false,vaFinanceFee:true,city:T.taxRates[0].city,taxRate:T.taxRates[0].rate,taxBasis:'price',assessment:0,
+      appraisal:0,insuranceYr:2400,floodYr:0,hoaMo:0,holdYears:7,pmiRate:0.5,thirdPartyCosts:0,sellerCredit:0,escrowMonths:2,prepaidDays:15},
+    offers:sampleOffers(),...moreState()};
+}
+let S=defaults();
+try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved&&saved.deal&&Array.isArray(saved.offers)&&saved.offers.length){S={...S,...saved,deal:{...S.deal,...saved.deal},baseline:{...S.baseline,...saved.baseline},offsets:{...S.offsets,...saved.offsets},...moreState(saved)};}}catch{}
+const TABS=[['loan','Loan data'],['compare','Compare lenders'],['detail','Payment detail'],['cash','Cash to close'],['buydown','2-1 buydown'],['assume','VA assumption'],['refi','Refinance'],['bridge','Investor bridge'],['brrrr','BRRRR'],['dscr','DSCR'],['comm','Commercial']];
+S.tab='loan'; // always open on Loan data
+{const ren={'Your loan':'Loan A','Lender A':'Loan A','Lender B':'Loan B','Lender C':'Loan C','Lender D':'Loan D'};S.offers.forEach(o=>{if(ren[o.name])o.name=ren[o.name];});}
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch{}};
+const adv=()=>S.mode==='advanced';
+const pmms=()=>({rate30:+S.baseline.rate30,rate15:+S.baseline.rate15});
+const suggested=o=>D.suggestedRate(S.deal.loanType,o.termYears,pmms(),S.offsets);
+const loan0=()=>S.offers[0];
+let syncers=[];
+
+/* Compact field: label over a number box. In Advanced a slider sits under it, kept in step like V1. */
+function cell({label,get,set,min=0,max,step=1,prefix='',suffix='',kind='',hint='',switcher,slider,wide}){
+  const id=uid();
+  const input=el('input',{type:'number',inputmode:'decimal',id,step:'any',min,'aria-label':label});
+  const top=el('div',{class:'ctop'},el('label',{for:id},label));
+  if(switcher){const sw=el('div',{class:'switch'});switcher.options.forEach(([v,t])=>sw.append(el('button',{type:'button',class:switcher.value===v?'active':'','aria-pressed':String(switcher.value===v),onclick:()=>{switcher.pick(v);render();}},t)));top.append(sw);}
+  const note=el('span',{class:'cnote'});
+  const box=el('div',{class:'input-wrap'},prefix?el('span',{class:'unit'},prefix):null,input,suffix?el('span',{class:'unit'},suffix):null);
+  const wrap=el('div',{class:'cell'+(wide?' wide':'')},top,box,note);
+  const showSlider=slider!==false&&adv();
+  const range=showSlider?el('input',{type:'range',min,step,'aria-label':label+' slider'}):null;
+  if(range)wrap.append(range);
+  if(hint)wrap.append(el('div',{class:'hint'},hint));
+  const getMax=typeof max==='function'?max:()=>max;
+  const sync=()=>{const v=+get()||0;if(document.activeElement!==input)input.value=Number(v.toFixed(kind==='money'?2:3));if(range){const high=Math.max(min,getMax(),v);range.max=high;range.value=v;}if(switcher&&switcher.note)note.textContent=switcher.note();};
+  const change=n=>{if(!Number.isFinite(n))return;set(Math.max(min,n));persist();update();};
+  input.addEventListener('input',()=>{if(input.value!=='')change(+input.value);});
+  input.addEventListener('blur',sync);
+  if(range)range.addEventListener('input',()=>change(+range.value));
+  syncers.push(sync);return wrap;
+}
+function selCell(label,options,value,onchange,wide){const id=uid();const s=el('select',{id});options.forEach(([v,t])=>s.append(el('option',{value:v},t)));s.value=String(value);s.onchange=()=>{onchange(s.value);persist();render();};return el('div',{class:'cell'+(wide?' wide':'')},el('div',{class:'ctop'},el('label',{for:id},label)),s);}
+function check(label,value,onchange){const x=el('input',{type:'checkbox'});x.checked=value;x.onchange=()=>{onchange(x.checked);persist();update();};return el('label',{class:'checkline'},x,label);}
+const roomFor=(start,v)=>Math.max(start,Math.ceil((v||0)/start)*start);
+const termOpts=[[30,'30 years'],[20,'20 years'],[15,'15 years'],[10,'10 years']];
+
+/* ---------- Loan data tab ---------- */
+function loanView(){
+  const d=S.deal,o=loan0(),isPct=S.downMode==='percent';
+  const res=el('section',{class:'panel result','aria-live':'polite'},
+    el('div',{class:'rtop'},el('span',{class:'paycap'},'Monthly payment (PITI)'),el('span',{class:'badge',id:'l-badge'})),
+    el('div',{class:'pay',id:'l-piti'}),el('div',{class:'chips',id:'l-chips'}),el('div',{class:'facts',id:'l-facts'}));
+  const g=el('div',{class:'grid'});
+  g.append(selCell('Loan type',[['va','VA'],['conventional','Conventional']],d.loanType,v=>d.loanType=v));
+  g.append(selCell('Term',termOpts,o.termYears,v=>o.termYears=+v));
+  g.append(cell({label:'Purchase price',get:()=>d.price,set:n=>{const ratio=d.price>0?d.down/d.price:0;d.price=Math.min(n,1e8);if(S.downMode==='percent')d.down=d.price*ratio;d.down=Math.min(d.down,d.price);},max:()=>roomFor(1000000,d.price),step:5000,prefix:'$',kind:'money'}));
+  g.append(cell({label:'Down payment',get:()=>isPct?(d.price?d.down/d.price*100:0):d.down,set:n=>{d.down=Math.min(d.price,isPct?d.price*n/100:n);},max:()=>isPct?100:Math.max(d.price,1),step:isPct?0.5:1000,prefix:isPct?'':'$',suffix:isPct?'%':'',kind:isPct?'':'money',
+    switcher:{value:S.downMode,options:[['percent','%'],['dollar','$']],pick:v=>S.downMode=v,note:()=>isPct?money(d.down):pct(d.price?d.down/d.price*100:0)}}));
+  g.append(cell({label:'Interest rate',get:()=>o.rate,set:n=>o.rate=Math.min(n,25),max:12,step:0.125,suffix:'%'}));
+  const cityOpts=T.taxRates.map(t=>[t.city,t.rate!=null?`${t.city} ($${t.rate.toFixed(2)})`:t.city]);
+  g.append(selCell('City (tax per $100)',cityOpts,d.city,v=>{d.city=v;const t=T.taxRates.find(x=>x.city===v);if(t&&t.rate!=null)d.taxRate=t.rate;}));
+  g.append(cell({label:'Insurance per year',get:()=>d.insuranceYr,set:n=>d.insuranceYr=n,max:()=>roomFor(6000,d.insuranceYr),step:50,prefix:'$',kind:'money'}));
+  g.append(cell({label:'HOA per month',get:()=>d.hoaMo,set:n=>d.hoaMo=n,max:()=>roomFor(1000,d.hoaMo),step:5,prefix:'$',kind:'money'}));
+  const cityRow=T.taxRates.find(t=>t.city===d.city);
+  if(!cityRow||cityRow.rate==null||adv())g.append(cell({label:'Tax rate per $100',get:()=>d.taxRate,set:n=>{d.taxRate=Math.min(n,10);const t=T.taxRates.find(x=>x.city===d.city);if(t&&t.rate!==n)d.city=T.taxRates.at(-1).city;},max:2,step:0.01,prefix:'$'}));
+  if(d.loanType==='va'){
+    g.append(selCell('VA loan history',[['true','First use'],['false','Used VA before']],d.vaFirstUse,v=>d.vaFirstUse=v==='true'));
+    g.append(el('div',{class:'cell checks'},check('Fee exempt',d.vaExempt,v=>d.vaExempt=v),check('Roll fee into loan',d.vaFinanceFee,v=>d.vaFinanceFee=v)));
+  }
+  const inputs=el('section',{class:'panel inputs','aria-label':'Loan data'},g);
+  if(d.loanType==='va')inputs.append(el('div',{class:'hint',id:'va-line'}));
+  if(adv())inputs.append(advancedBox());
+  else inputs.append(el('p',{class:'hint'},'Advanced adds points and fees, appraisal, flood, PMI, closing costs, seller credit and the Freddie Mac rate baseline.'));
+  inputs.append(el('button',{type:'button',class:'linkbtn',onclick:()=>{const keep={mode:S.mode,tab:S.tab};S={...defaults(),...keep};persist();render();}},'Reset to sample numbers'));
+  return el('div',{class:'loanwrap'},res,inputs);
+}
+function advancedBox(){
+  const d=S.deal,o=loan0(),a=el('div',{class:'special-box'},el('div',{class:'special-title'},'ADVANCED'));
+  const g=el('div',{class:'grid'});
+  g.append(cell({label:'Points',get:()=>o.points,set:n=>o.points=Math.min(n,10),max:4,step:0.125,suffix:'%'}));
+  g.append(cell({label:'Lender fees',get:()=>o.lenderFees,set:n=>o.lenderFees=n,max:()=>roomFor(10000,o.lenderFees),step:50,prefix:'$',kind:'money'}));
+  g.append(cell({label:'Lender credit',get:()=>o.lenderCredit,set:n=>o.lenderCredit=n,max:()=>roomFor(10000,o.lenderCredit),step:50,prefix:'$',kind:'money'}));
+  g.append(cell({label:'Appraised value',get:()=>d.appraisal||d.price,set:n=>d.appraisal=n,max:()=>roomFor(1000000,d.appraisal||d.price),step:5000,prefix:'$',kind:'money'}));
+  g.append(selCell('Tax figured on',[['price','Purchase price'],['assessment','Current assessment']],d.taxBasis,v=>d.taxBasis=v));
+  if(d.taxBasis==='assessment')g.append(cell({label:'Current assessment',get:()=>d.assessment,set:n=>d.assessment=n,max:()=>roomFor(1000000,d.assessment),step:5000,prefix:'$',kind:'money'}));
+  g.append(cell({label:'Flood insurance per year',get:()=>d.floodYr,set:n=>d.floodYr=n,max:()=>roomFor(3000,d.floodYr),step:50,prefix:'$',kind:'money'}));
+  if(d.loanType==='conventional')g.append(cell({label:'PMI rate per year',get:()=>d.pmiRate,set:n=>d.pmiRate=Math.min(n,3),max:1.5,step:0.01,suffix:'%'}));
+  g.append(cell({label:'Title and other closing costs',get:()=>d.thirdPartyCosts,set:n=>d.thirdPartyCosts=n,max:()=>roomFor(15000,d.thirdPartyCosts),step:100,prefix:'$',kind:'money'}));
+  g.append(cell({label:'Seller credit',get:()=>d.sellerCredit,set:n=>d.sellerCredit=n,max:()=>roomFor(20000,d.sellerCredit),step:250,prefix:'$',kind:'money'}));
+  g.append(cell({label:'Escrow cushion (months)',get:()=>d.escrowMonths,set:n=>d.escrowMonths=Math.min(12,Math.round(n)),max:6,step:1}));
+  g.append(cell({label:'Prepaid interest (days)',get:()=>d.prepaidDays,set:n=>d.prepaidDays=Math.min(31,Math.round(n)),max:31,step:1}));
+  a.append(g);
+  a.append(el('p',{class:'hint'},'Insurance $2,400 and PMI 0.5% are placeholders. Appraisal below price raises LTV and can add PMI. Loan programs cap seller credits.'));
+  // Rate baseline
+  const b=el('div',{class:'special-box',style:'margin-top:12px'},el('div',{class:'special-title'},'RATE BASELINE: FREDDIE MAC WEEKLY AVERAGE'));
+  const bg=el('div',{class:'grid'});
+  bg.append(cell({label:'30-year average',get:()=>S.baseline.rate30,set:n=>S.baseline.rate30=n,max:12,step:0.01,suffix:'%',slider:false}));
+  bg.append(cell({label:'15-year average',get:()=>S.baseline.rate15,set:n=>S.baseline.rate15=n,max:12,step:0.01,suffix:'%',slider:false}));
+  bg.append(cell({label:'VA spread',get:()=>S.offsets.va,set:n=>S.offsets.va=n,min:-2,max:2,step:0.125,suffix:'%',slider:false}));
+  bg.append(cell({label:'Conventional spread',get:()=>S.offsets.conventional,set:n=>S.offsets.conventional=n,min:-2,max:2,step:0.125,suffix:'%',slider:false}));
+  const wk=el('input',{type:'date',value:S.baseline.week,'aria-label':'Survey week'});wk.onchange=()=>{S.baseline.week=wk.value;persist();update();};
+  bg.append(el('div',{class:'cell'},el('div',{class:'ctop'},el('label',{},'Survey week')),wk));
+  b.append(bg,el('p',{class:'hint',id:'b-line'}),el('button',{type:'button',class:'secondary',onclick:()=>{S.offers.forEach(x=>x.rate=suggested(x));persist();render();}},'Set every lender to the suggested rate'));
+  a.append(b);
+  return a;
+}
+
+/* ---------- Compare tab ---------- */
+const TINTS=['#e8f0fb','#e7f4ea','#fbf4dc','#f1ebf7'];
+function compareView(){
+  const d=S.deal,w=el('div',{});
+  const n=S.offers.length,tbl=el('table',{class:'cmp'}),cg=el('colgroup',{},el('col',{class:'lab'}));
+  S.offers.forEach((o,i)=>cg.append(el('col',{style:`background:${TINTS[i%4]}`})));tbl.append(cg);
+  const tr=(label,fn,cls)=>{const r=el('tr',{class:cls||''},el('th',{scope:'row'},label));S.offers.forEach((o,i)=>{const td=el('td',{});fn(td,o,i);r.append(td);});return r;};
+  const thead=el('thead'),hr=el('tr',{},el('th',{},''));
+  S.offers.forEach((o,i)=>{const name=el('input',{class:'cname','aria-label':'Loan name',value:o.name});name.oninput=()=>{o.name=name.value;persist();update();};
+    const th=el('th',{scope:'col',id:'col-'+i},name,el('div',{class:'ctags',id:'tags-'+i}));
+    if(i>0&&n>2)th.append(el('button',{class:'remove',type:'button','aria-label':'Remove '+o.name,onclick:()=>{S.offers.splice(i,1);S.selected=0;persist();render();}},'×'));
+    hr.append(th);});
+  thead.append(hr);tbl.append(thead);
+  const tb=el('tbody');
+  const num=(key,suffix,prefix,step)=>(td,o)=>{const inp=el('input',{type:'number',inputmode:'decimal',step:step||'any',min:0,'aria-label':o.name+' '+key,value:o[key]});inp.oninput=()=>{if(inp.value!==''&&Number.isFinite(+inp.value)){o[key]=Math.max(0,+inp.value);persist();update();}};td.append(el('div',{class:'input-wrap'},prefix?el('span',{class:'unit'},prefix):null,inp,suffix?el('span',{class:'unit'},suffix):null));};
+  tb.append(tr('Interest rate',num('rate','%','',0.125)));
+  if(adv())tb.append(tr('Suggested',(td,o,i)=>td.append(el('div',{class:'suggest',id:'sug-'+i}))));
+  tb.append(tr('Term',(td,o)=>{const t=el('select',{'aria-label':o.name+' term'});[[30,'30 yr'],[20,'20 yr'],[15,'15 yr'],[10,'10 yr']].forEach(([v,x])=>t.append(el('option',{value:v},x)));t.value=o.termYears;t.onchange=()=>{o.termYears=+t.value;persist();update();};td.append(t);}));
+  tb.append(tr('Points',num('points','%','',0.125)));
+  tb.append(tr('Lender fees',num('lenderFees','','$',50)));
+  if(adv())tb.append(tr('Lender credit',num('lenderCredit','','$',50)));
+  tb.append(tr('Monthly payment (PITI)',(td,o,i)=>td.append(el('div',{class:'cpay',id:'piti-'+i})),'piti'));
+  const out=[['pi','Principal and interest'],['ti','Taxes, insurance, HOA'],['mi','Mortgage insurance'],['pts','Points cost'],['lc','Lender costs after credits'],['ctc','Cash to close (rough)'],['apr','Est. APR'],['coh','Cost over your years']];
+  out.forEach(([k,l])=>tb.append(tr(l,(td,o,i)=>td.id=`${k}-${i}`,k==='coh'?'total':k==='ctc'?'em':'row-'+k)));
+  tb.append(tr('Notes',(td,o,i)=>td.append(el('div',{class:'cnotes',id:'note-'+i})),'notes'));
+  tbl.append(tb);
+  w.append(el('div',{class:'cmpwrap'},tbl));
+  w.append(el('section',{class:'panel',style:'margin-top:12px'},el('div',{class:'grid'},cell({label:"Years you'll keep the home",get:()=>d.holdYears,set:n=>d.holdYears=Math.min(30,Math.max(1,Math.round(n))),min:1,max:30,step:1,suffix:' yr',slider:false})),el('div',{class:'verdict',id:'verdict'})));
+  if(n<4)w.append(el('button',{class:'secondary',type:'button',style:'margin-top:10px',onclick:()=>{const o={name:'Loan '+String.fromCharCode(65+S.offers.length),rate:0,points:0,lenderFees:1500,lenderCredit:0,termYears:30};o.rate=suggested(o);S.offers.push(o);persist();render();}},'+ Add a loan'));
+  w.append(el('div',{class:'note',html:'<strong>How to read this.</strong> Loan A is the loan on the Loan data tab; B and C are samples to replace with real quotes. Cost over your years = points and lender fees, minus credits, plus interest and mortgage insurance while you keep the loan'+(d.loanType==='va'?', plus the VA funding fee':'')+'. Taxes, insurance and HOA are the same for every loan. Est. APR is simplified and will differ a little from a Loan Estimate.'}));
+  w.append(partnersPanel());
+  return w;
+}
+function partnerCard(pt){
+  const initials=pt.name.split(' ').map(w=>w[0]).join('').slice(0,2);
+  const pic=pt.photo?el('img',{src:pt.photo,alt:pt.name,class:'avatar'}):el('div',{class:'avatar initials','aria-label':'Photo to be added'},initials);
+  const info=el('div',{style:'min-width:0'},el('div',{class:'pname'},pt.name),
+    el('div',{class:'hint',style:'margin-top:2px'},[pt.title,pt.company].filter(Boolean).join(', ')+(pt.nmls?' · NMLS #'+pt.nmls:'')),
+    el('div',{class:'hint'},pt.focus));
+  const c=el('div',{class:'hint',style:'margin-top:4px'});
+  if(pt.phone)c.append(el('a',{href:'tel:'+pt.phone.replace(/[^0-9+]/g,''),class:'plink'},pt.phone));
+  if(pt.phone&&pt.email)c.append(' · ');
+  if(pt.email)c.append(el('a',{href:'mailto:'+pt.email,class:'plink'},pt.email));
+  if(!pt.phone&&!pt.email)c.append('Contact details to be added');
+  info.append(c);
+  if(pt.link)info.append(el('a',{href:pt.link,target:'_blank',rel:'noopener noreferrer'},'Start with '+pt.name));
+  if(pt.compensated)info.append(el('p',{class:'hint warn'},`Referral disclosure: if you use our link, Dash-2 Real Estate is paid ${pt.weGet||'[amount to be added]'} and you receive ${pt.youGet||'[benefit to be added]'}. You are free to use any lender.`));
+  return el('div',{class:'special-box pcard'},pic,info);
+}
+function partnersPanel(){
+  const p=el('section',{class:'panel',style:'margin-top:16px','aria-labelledby':'pt-h'},el('h2',{id:'pt-h'},'Lenders we work with'));
+  if(adv())p.append(selCell('Show',[['both','Both'],['lori','Lori Andrew only'],['marty','Marty Sheehan only'],['none','None']],S.showPartner,v=>S.showPartner=v,true));
+  const shown=P.lenders.filter(l=>S.showPartner==='both'||S.showPartner===l.id);
+  shown.forEach(l=>p.append(partnerCard(l)));
+  p.append(el('p',{class:'hint'},P.generalNote+' We receive no payment for referring you to these lenders.'));
+  return p;
+}
+
+/* ---------- Payment detail and cash to close ---------- */
+function pickLender(){return selCell('Lender',S.offers.map((o,i)=>[String(i),o.name]),String(Math.min(S.selected,S.offers.length-1)),v=>S.selected=+v,true);}
+function detailView(){
+  const w=el('div',{class:'two'});
+  w.append(el('section',{class:'panel'},el('div',{class:'grid'},pickLender()),el('div',{class:'paycap',style:'margin-top:10px'},'Monthly payment (PITI)'),el('div',{class:'pay',id:'d-piti'}),el('div',{class:'bar',id:'d-bar'}),el('div',{class:'legend',id:'d-legend'})));
+  w.append(el('section',{class:'panel'},el('h2',{},'Loan facts'),el('div',{id:'d-facts'})));
+  return w;
+}
+function cashView(){
+  return el('div',{class:'two'},el('section',{class:'panel'},el('div',{class:'grid'},pickLender()),el('h2',{style:'margin-top:12px'},'Due at closing (rough)'),el('div',{id:'c-cash'})),
+    el('section',{class:'panel'},el('h2',{},'What this leaves out'),el('p',{class:'subtext'},'Earnest money already paid, lender-required reserves, and any title, recording or attorney fees you have not entered under Advanced. A separate Cash to Close app with a payment timeline is planned.')));
+}
+function soonView(name){
+  const p=el('section',{class:'panel'},el('h2',{},name),el('p',{class:'subtext'},'Coming next, after Loan data and Compare lenders are signed off.'));
+  if(name==='VA assumption')p.append(el('p',{class:'subtext'},'Planned: enter the existing VA loan (balance, rate, years left) and the price, then compare three columns. Loan A assumes the VA loan and pays the equity gap in cash. Loan B is a new VA loan with that same cash as the down payment. Loan C is a new VA loan with $0 down.'));
+  if(name==='BRRRR'){P.investor.forEach(pt=>p.append(partnerCard(pt)));p.append(el('p',{class:'hint'},'Kiavi link to be added.'));}
+  return p;
+}
+
+/* ---------- Render and update ---------- */
+function render(){
+  syncers=[];
+  document.querySelectorAll('.mode button').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.mode===S.mode));b.onclick=()=>{S.mode=b.dataset.mode;persist();render();};});
+  const tabs=$('tabs');tabs.innerHTML='';
+  TABS.forEach(([id,label,soon])=>{const b=el('button',{role:'tab',type:'button','aria-selected':String(S.tab===id)},label,soon?el('span',{class:'soon'},'SOON'):null);b.onclick=()=>{S.tab=id;persist();render();try{window.scrollTo(0,0);}catch{}};tabs.append(b);});
+  const v=$('view');v.innerHTML='';viewUpdate=null;
+  const views={loan:loanView,compare:compareView,detail:detailView,cash:cashView,buydown:buydownView,assume:assumeView,refi:refiView,bridge:bridgeView,brrrr:brrrrView,dscr:dscrView,comm:commView};
+  v.append(views[S.tab]?views[S.tab]():soonView(TABS.find(t=>t[0]===S.tab)[1]));
+  const tr=T.taxRates.filter(t=>t.url).map(t=>`<a href="${t.url}" target="_blank" rel="noopener noreferrer">${t.city}</a>`).join(', ');
+  $('footer').innerHTML=`<span>Estimates for planning only. Not a loan offer, rate quote or approval.</span><span>Rates: <a href="${T.pmms.url}" target="_blank" rel="noopener noreferrer">Freddie Mac PMMS</a>, week of ${fmtDate(S.baseline.week)}. VA fees: <a href="${T.va.url}" target="_blank" rel="noopener noreferrer">VA table</a>. Tax rates FY27: ${tr}. Checked ${fmtDate(T.va.checked)}.</span>`;
+  update();
+}
+function rowsHTML(list){return list.map(([l,v,c])=>`<div class="row${c?' '+c:''}"><span>${l}</span><strong>${v}</strong></div>`).join('');}
+function cashRows(r){
+  const cash=[['Down payment',money(r.down)],['Points',money(r.points)],['Lender fees',money(r.lenderFees)]];
+  if(r.lenderCredit)cash.push(['Lender credit','-'+money(r.lenderCredit)]);
+  if(r.vaCash)cash.push(['VA funding fee (paid in cash)',money(r.vaCash)]);
+  cash.push(['Title, recording, other',money(r.thirdParty)],['Prepaid interest ('+S.deal.prepaidDays+' days)',money(r.prepaidInterest)],['First year of insurance',money(r.firstYearIns)],['Escrow cushion',money(r.escrowDeposit)]);
+  if(r.sellerCredit)cash.push(['Seller credit','-'+money(r.sellerCredit)]);
+  cash.push(['Estimated cash to close',money(r.cashToClose),'total']);
+  return rowsHTML(cash)+(r.thirdParty?'':'<p class="hint">Title and other closing costs are $0 until entered under Advanced.</p>');
+}
+function update(){
+  syncers.forEach(f=>f());
+  const d=S.deal,c=D.compare(d,S.offers),R=c.results;
+  if($('va-line')){const r=R[0];$('va-line').textContent=d.vaExempt?'No VA funding fee.':`VA funding fee ${pct(r.feePct)} = ${money(r.vaFee)}${r.downPct<5?'. 5% down drops it to 1.5%.':r.downPct<10?'. 10% down drops it to 1.25%.':'.'}`;}
+  if($('b-line'))$('b-line').textContent=`Suggested rate = survey average plus the spread. Week of ${fmtDate(S.baseline.week)}. A survey average, not a quote.`;
+  if($('l-piti')){
+    const r=R[0];
+    $('l-piti').textContent=money(r.piti,2);
+    $('l-badge').textContent=(d.loanType==='va'?'VA':'CONV')+' · '+(r.term/12)+' YR';
+    const chips=[['P&I',r.pi],['Tax',r.taxMo],['Insurance',r.insMo+r.floodMo],['HOA',r.hoaMo],['MI',r.pmiMo]].filter(x=>x[1]>0||x[0]!=='MI'&&x[0]!=='HOA');
+    $('l-chips').innerHTML=chips.map(([k,v])=>`<span><em>${k}</em> ${money(v)}</span>`).join('');
+    $('l-facts').innerHTML=`<span><em>Loan</em> ${money(r.loan)}</span><span><em>Cash to close</em> ${money(r.cashToClose)}</span><span><em>APR est.</em> ${pct(r.apr,3)}</span>`;
+  }
+  R.forEach((r,i)=>{
+    if(!$('piti-'+i))return;
+    const o=S.offers[i],tags=[];
+    if(c.best.costOverHold===i)tags.push(['Lowest cost','gold']);
+    if(c.best.cashToClose===i&&R.length>1)tags.push(['Least cash','']);
+    if(c.best.piti===i&&R.length>1)tags.push(['Lowest payment','']);
+    $('tags-'+i).innerHTML=tags.map(([t,k])=>`<span class="tag ${k}">${t}</span>`).join('');
+    $('col-'+i).classList.toggle('win',c.best.costOverHold===i);
+    if($('sug-'+i)){const s=suggested(o);$('sug-'+i).innerHTML=Math.abs(s-o.rate)<0.0005?'Matches':`${pct(s,3)} <button type="button">Use</button>`;const btn=$('sug-'+i).querySelector('button');if(btn)btn.onclick=()=>{o.rate=s;persist();render();};}
+    $('piti-'+i).textContent=money(r.piti,2);
+    const set=(k,v)=>{const e=$(`${k}-${i}`);if(e)e.textContent=v;};
+    set('pi',money(r.pi,2));set('ti',money(r.taxMo+r.insMo+r.floodMo+r.hoaMo,2));set('mi',r.pmiMo?money(r.pmiMo,2):'None');set('pts',money(r.points));set('lc',money(r.lenderNet));set('ctc',money(r.cashToClose));set('apr',pct(r.apr,3));set('coh',money(r.costOverHold));
+    const be=c.breakEven[i],notes=[];
+    if(be===null)notes.push(`Costs more upfront than ${S.offers[c.best.lenderNet].name} with no lower payment, so it never pays back.`);
+    else if(be>0)notes.push(`Extra upfront cost vs ${S.offers[c.best.lenderNet].name} pays back in ${be} months${be>r.holdMonths?', <span class="warn">after you plan to sell or refinance</span>':''}.`);
+    if(o.termYears!==S.offers[0].termYears)notes.push(`${o.termYears}-year term: part of the lower cost comes from paying it off faster.`);
+    if(r.appraisalGap>0)notes.push(`<span class="warn">Appraisal is ${money(r.appraisalGap)} under price.</span>`);
+    if(r.sellerCreditCapped)notes.push(`<span class="warn">Seller credit is more than closing costs; the extra is not counted.</span>`);
+    $('note-'+i).innerHTML=notes.join('<br>')||'';
+  });
+  document.querySelectorAll('.cmp tr.row-mi').forEach(tr=>tr.style.display=R.some(r=>r.pmiMo>0)?'':'none');
+  document.querySelectorAll('.cmp tr.total th').forEach(th=>th.textContent='Cost over '+yrs(R[0].holdMonths));
+  if($('verdict')){
+    const w=c.best.costOverHold,rw=R[w],sorted=R.map((r,i)=>[r.costOverHold,i]).sort((a,b)=>a[0]-b[0]);
+    const runner=sorted.length>1?sorted[1]:null;
+    let h=`<p><strong>${S.offers[w].name}</strong> costs the least over ${yrs(rw.holdMonths)}: ${money(rw.costOverHold)}`;
+    if(runner){const gap=R[runner[1]].costOverHold-rw.costOverHold;h+=gap<1?`, tied with ${S.offers[runner[1]].name}`:`, ${money(gap)} less than ${S.offers[runner[1]].name}`;}
+    h+='.</p>';
+    if(R.some((r,i)=>i!==w&&r.term!==rw.term))h+=`<p>It's a ${rw.term/12}-year loan, so part of that saving comes from paying it off faster. Its payment is ${money(rw.piti,2)} a month.</p>`;
+    if(c.best.piti!==w)h+=`<p>${S.offers[c.best.piti].name} has the lowest monthly payment (${money(R[c.best.piti].piti,2)}).</p>`;
+    $('verdict').innerHTML=h;
+  }
+  const i=Math.min(S.selected,R.length-1),r=R[i];
+  if($('d-piti')){
+    $('d-piti').textContent=money(r.piti,2);
+    const parts=[['Principal and interest',r.pi,'#032c6b'],['Property tax',r.taxMo,'#8FA7C9'],['Homeowners insurance',r.insMo,'#C9A84C'],['Flood insurance',r.floodMo,'#b08a2e'],['HOA',r.hoaMo,'#3d3e3d'],['Mortgage insurance',r.pmiMo,'#9a5b00']].filter(x=>x[1]>0);
+    $('d-bar').innerHTML=parts.map(([,v,col])=>`<div style="width:${r.piti?v/r.piti*100:0}%;background:${col}"></div>`).join('');
+    $('d-legend').innerHTML=parts.map(([l,v,col])=>`<div class="row" style="--c:${col}"><span>${l}</span><strong>${money(v,2)}</strong></div>`).join('')+(r.pmiMo>0?`<p class="hint">Mortgage insurance drops off after month ${r.pmiMonths} on schedule.</p>`:'');
+    const f=[['Loan amount',money(r.loan)],['Loan-to-value',pct(r.ltv)]];
+    if(d.loanType==='va')f.push(['VA funding fee ('+pct(r.feePct)+')',money(r.vaFee)+(r.vaFinanced?' financed':'')]);
+    f.push(['Rate / Est. APR',pct(r.rate,3)+' / '+pct(r.apr,3)],['Interest paid in '+yrs(r.holdMonths),money(r.hold.interest)],['Principal paid in '+yrs(r.holdMonths),money(r.hold.principal)]);
+    if(r.hold.mi)f.push(['Mortgage insurance paid',money(r.hold.mi)]);
+    f.push(['Balance after '+yrs(r.holdMonths),money(r.hold.balance)],['Interest over the full '+yrs(r.term),money(r.totalInterestFull)]);
+    $('d-facts').innerHTML=rowsHTML(f);
+  }
+  if($('c-cash'))$('c-cash').innerHTML=cashRows(r);
+  if(viewUpdate)viewUpdate();
+}
+if(globalThis.LFD_EMBED){document.documentElement.classList.add('embed');}
+render();
+/* Embed version: tell the page around the iframe how tall the calculator is, so it can grow to fit. */
+if(globalThis.LFD_EMBED&&window.parent!==window){
+  const post=()=>{try{window.parent.postMessage({type:'v1-loan-calculator-height',height:Math.ceil(document.documentElement.scrollHeight)},'*');}catch{}};
+  try{new ResizeObserver(post).observe(document.body);}catch{}
+  window.addEventListener('load',post);post();
+}
+
+</script>
+</body>
+</html>
