@@ -8,7 +8,7 @@
 <meta name="claude:search" content="A mortgage calculator that starts with one loan: price, down payment, rate, term, city taxes, insurance and HOA, with the full monthly payment (PITI), cash to close and estimated APR on the first screen. Further tabs compare two to four lender offers side by side, break down the payment, list cash due at closing, and cover a 2-1 temporary buydown, a VA loan assumption against new VA loans, a cash-out refinance, an investor bridge loan, a BRRRR deal, a DSCR rental loan and a commercial loan with NOI, cap rate and DSCR. Navy and gold on a cream page with VA funding fee options. Also called a PITI calculator or loan estimate comparison.">
 <meta name="description" content="Compare lender offers side by side with the full monthly payment, cash to close and cost over the years you'll keep the loan.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
 :root{--navy:#032c6b;--gold:#C9A84C;--charcoal:#3d3e3d;--steel:#8FA7C9;--cream:#F5F0E8;--white:#fff;--line:#e3dccf;--muted:#6b6c6b;--good:#1f6b3a;--warn:#9a5b00}
 *{box-sizing:border-box}
@@ -168,16 +168,153 @@ h2{font-family:"Times New Roman",serif;color:var(--navy);font-size:22px;margin:0
 /* Embed version (inside a website iframe): no brand band, toggle only. */
 html.embed .brand{display:none}html.embed .topbar{justify-content:flex-end;padding:8px 12px;border-bottom-width:2px}html.embed main{padding-top:12px}
 
+/* One style for both switches: Homebuyer | Investor and Basic | Advanced, side by side under the header. */
+.controls{display:flex;gap:10px;margin:0 0 10px;align-items:stretch}
+.controls .audience{flex:3}.controls .mode{flex:2}
+.controls .seg{display:flex;border:2px solid var(--navy);border-radius:10px;overflow:hidden;background:#fff;padding:0;margin:0}
+.controls .seg button{flex:1;border:0;border-radius:0;background:transparent;color:var(--navy);font:inherit;font-weight:900;font-size:14px;letter-spacing:.02em;padding:9px 8px;cursor:pointer;white-space:nowrap}
+.controls .seg button+button{border-left:1px solid #c9d3e3}
+.controls .seg button[aria-pressed=true]{background:var(--navy);color:#fff;box-shadow:inset 0 -3px 0 var(--gold)}
+/* File-folder tabs: one row that scrolls sideways, with arrows at the edges when more tabs are off screen. */
+.tabwrap{position:relative;margin-bottom:14px}
+.tabs{flex-wrap:nowrap;overflow-x:auto;gap:3px;background:transparent;border:0;border-bottom:3px solid var(--navy);border-radius:0;padding:6px 0 0;margin:0;scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:var(--steel,#8FA7C9) transparent}
+.tabs::-webkit-scrollbar{height:4px}.tabs::-webkit-scrollbar-thumb{background:#8FA7C9;border-radius:2px}
+.tabs button{flex:0 0 auto;background:#e6dccb;border:1px solid #cfc3ad;border-bottom:0;border-radius:9px 9px 0 0;padding:9px 14px 8px;color:var(--navy);font-weight:700;margin-top:4px}
+.tabs button[aria-selected=true]{background:var(--navy);border-color:var(--navy);color:#fff;margin-top:0;padding-top:12px;box-shadow:inset 0 3px 0 var(--gold)}
+.tabarrow{position:absolute;top:6px;bottom:3px;width:42px;border:0;cursor:pointer;color:var(--navy);font:900 22px/1 Lato,sans-serif;display:flex;align-items:center;padding:0 6px;z-index:2}
+.tabarrow.right{right:0;justify-content:flex-end;background:linear-gradient(to right,rgba(245,240,232,0),var(--cream,#F5F0E8) 55%)}
+.tabarrow.left{left:0;justify-content:flex-start;background:linear-gradient(to left,rgba(245,240,232,0),var(--cream,#F5F0E8) 55%)}
+.tabarrow[hidden]{display:none}
+@media (max-width:520px){.controls{gap:8px}.controls .seg button{font-size:13px;padding:8px 4px}.tabs button{padding:8px 11px 7px;font-size:13px}.tabs button[aria-selected=true]{padding-top:11px}}
+@media print{.controls{display:none}}
+html.embed .topbar{display:none}
+
+/* Credits over closing costs, and copied offer values */
+.neg,.cmp td.neg{color:#b3261e!important}
+.row.negrow strong,.row.negrow span{color:#b3261e}
+.cmp .input-wrap.copied{background:#f1ede4}.cmp input.copied{color:var(--muted)}
+.checkline.own{font-size:12.5px;margin-top:4px;font-weight:700;color:var(--navy)}
+.cmp tr.ownrow th,.cmp tr.ownrow td{padding-top:6px;padding-bottom:6px}.checkline.own{margin:0}
+
+/* ===================== V3 web style (Dec 29, 2026) =====================
+   Modern web look for apps: sans-serif headings, light gray page, white rounded cards,
+   soft shadows, open spacing, navy hero card for the main number, gold only for highlights. */
+:root{--page:#f2f4f7;--card:#ffffff;--ink:#16202f;--muted:#667085;--line:#e6e9ef;--field:#f5f7fa;--navy-2:#0b3a82;--shadow:0 1px 2px rgba(16,24,40,.05),0 6px 20px rgba(16,24,40,.06)}
+html{background:var(--page);color:var(--ink);font-family:Lato,"Segoe UI",system-ui,-apple-system,sans-serif}
+h1,h2,h3,.brand-name,.pay,.big,.pname,.cname,.cpay,.kv strong,.eyebrow,.paycap{font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif}
+.pay,.cpay,.facts span,.chips span,.row strong,.cmp td{font-variant-numeric:tabular-nums}
+/* Header */
+.topbar{background:var(--navy);border-bottom:0;padding:14px max(16px,calc((100vw - 1240px)/2));box-shadow:0 2px 0 var(--gold)}
+.brand-name{font-weight:800;letter-spacing:.04em;font-size:17px}
+.mark{border-color:#ffffff40;border-radius:12px}
+main{padding:20px 16px 28px}
+/* Cards */
+.panel{background:var(--card);border:0;border-radius:18px;box-shadow:var(--shadow);padding:22px}
+.inputs{padding:22px}
+h2{font-family:Inter,"Segoe UI",sans-serif;font-weight:800;color:var(--ink);font-size:20px;letter-spacing:-.01em}
+.eyebrow{display:block;font-size:11.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--navy-2);opacity:1;margin:0 0 12px}
+.subtext,.hint,.cnote{color:var(--muted)}
+/* Fields: soft gray fill, no heavy borders */
+.ctop label{font-size:13px;font-weight:700;color:#344054}
+.grid{gap:16px 18px}
+.input-wrap{border:1px solid transparent;background:var(--field);border-radius:12px;padding:0 12px}
+.input-wrap:focus-within{border-color:var(--navy-2);background:#fff;box-shadow:0 0 0 4px rgba(11,58,130,.12)}
+.cell .input-wrap input{font-size:16px;font-weight:700;padding:11px 2px;color:var(--ink)}
+.unit{color:#98a2b3;font-weight:700}
+.cell select,.cell input[type=date],select{border:1px solid transparent;background-color:var(--field);border-radius:12px;padding:11px 10px;font-weight:700;color:var(--ink)}
+.cell select:focus{outline:0;border-color:var(--navy-2);background:#fff;box-shadow:0 0 0 4px rgba(11,58,130,.12)}
+.switch{border:0;background:var(--field);border-radius:999px;padding:3px}
+.switch button{border-radius:999px;background:transparent;color:#475467;padding:3px 10px}
+.switch button.active{background:var(--navy);color:#fff}
+/* Sliders */
+input[type=range]{-webkit-appearance:none;appearance:none;height:6px;border-radius:999px;background:#e4e8ef;margin:10px 0 2px;accent-color:var(--navy)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--navy);box-shadow:0 1px 4px rgba(0,0,0,.2);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--navy);cursor:pointer}
+/* Navy hero card for the main number */
+.result{background:linear-gradient(160deg,var(--navy) 0%,var(--navy-2) 100%);color:#fff;border:0;border-radius:20px;padding:22px 22px 18px;box-shadow:0 10px 30px rgba(3,44,107,.28)}
+.result .paycap{color:#c9d6ea;font-size:11.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;margin:0}
+.result .pay{color:#fff;font-size:46px;font-weight:800;letter-spacing:-.02em;margin:8px 0 10px}
+.result .badge{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:999px;padding:5px 10px}
+.result .chips{border-bottom:1px solid rgba(255,255,255,.18);padding-bottom:12px;margin-bottom:12px;gap:8px}
+.result .chips span{background:rgba(255,255,255,.10);border-radius:999px;padding:5px 10px;color:#fff;font-weight:700}
+.result .chips em,.result .facts em{color:#b9c7dd}
+.result .facts{gap:14px 22px}.result .facts span{color:#fff;font-size:15px}
+.result .facts span em{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
+.result .row{border-bottom:1px solid rgba(255,255,255,.12);color:#dfe7f3}.result .row strong{color:#fff}
+.result .row.total{border-top:2px solid var(--gold)}.result .row.em strong{color:#f3dd9a}
+.result .neg,.result .row.negrow strong,.result .row.negrow span{color:#ffb4ab!important}
+.result .warn{color:#f3dd9a}
+.loanwrap{gap:20px}
+/* Switches and tabs as clean segmented controls */
+.controls{gap:12px;margin:0 0 14px}
+.controls .seg{border:0;background:#e6e9ef;border-radius:14px;padding:4px;gap:4px}
+.controls .seg button{border-radius:10px;color:#475467;font-family:Inter,"Segoe UI",sans-serif;font-weight:700;padding:9px 10px}
+.controls .seg button+button{border-left:0}
+.controls .seg button[aria-pressed=true]{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(16,24,40,.12);font-weight:800}
+.tabwrap{margin-bottom:18px}
+.tabs{background:#fff;border:0;border-radius:14px;padding:5px;gap:4px;box-shadow:var(--shadow)}
+.tabs button{background:transparent;border:0;border-radius:10px;margin:0;padding:10px 14px;color:#475467;font-family:Inter,"Segoe UI",sans-serif;font-weight:700;font-size:14px}
+.tabs button[aria-selected=true]{background:var(--navy);color:#fff;padding-top:10px;box-shadow:none}
+.tabs button:hover:not([aria-selected=true]){background:#f2f4f7;color:var(--navy)}
+.tabarrow{top:5px;bottom:5px;border-radius:0 14px 14px 0}
+.tabarrow.right{background:linear-gradient(to right,rgba(255,255,255,0),#fff 55%)}
+.tabarrow.left{background:linear-gradient(to left,rgba(255,255,255,0),#fff 55%);border-radius:14px 0 0 14px}
+/* Boxes, notes, verdicts */
+.special-box{background:#f8f9fb;border:1px solid var(--line);border-left:0;border-radius:14px;padding:14px 16px}
+.special-title{font-family:Inter,"Segoe UI",sans-serif;color:var(--navy-2);font-size:11.5px;letter-spacing:.14em}
+.verdict{border-left:3px solid var(--gold);padding:6px 0 6px 14px}
+.note{background:#fff;border:0;border-radius:14px;box-shadow:var(--shadow)}
+.row{border-bottom:1px solid #eef0f4}
+.badge{background:#fbf5e3;border:1px solid #ecd9a2;border-radius:999px}
+.tag{border-radius:999px;padding:3px 9px}
+/* Buttons: gold for actions */
+.secondary{background:var(--gold);color:var(--navy);border:0;border-radius:12px;padding:10px 16px;font-family:Inter,"Segoe UI",sans-serif;font-weight:800}
+.secondary:hover{filter:brightness(1.05)}
+.linkbtn{color:var(--navy-2);font-weight:700}
+/* Compare table */
+.cmpwrap{background:#fff;border-radius:18px;box-shadow:var(--shadow);overflow-x:auto}
+.cmp{border-collapse:separate;border-spacing:0}
+.cmp th,.cmp td{border-bottom:1px solid #eef0f4}
+.cmp thead th{border-bottom:2px solid var(--navy)}
+.cmp .input-wrap{background:rgba(255,255,255,.75)}
+.cname{font-family:Inter,"Segoe UI",sans-serif;font-weight:800;color:var(--ink)}
+.cpay{font-family:Inter,"Segoe UI",sans-serif;font-weight:800;color:var(--navy)}
+/* Partner cards */
+.pname{font-weight:800;color:var(--ink)}
+.avatar{border:3px solid #fff;box-shadow:0 2px 8px rgba(16,24,40,.15)}
+footer{border-top:0;color:#98a2b3}
+@media (max-width:520px){main{padding:14px 12px 24px}.panel,.inputs{padding:16px}.result{padding:18px}.result .pay{font-size:38px}.grid{gap:12px 12px}.controls .seg button{padding:8px 4px;font-size:13px}.tabs button{padding:9px 11px;font-size:13px}}
+
+/* Advanced-only items: light steel-blue tint so they stand out from Basic */
+.special-box.adv{background:#eef3fa;border:1px dashed #b7c7e0}
+.special-box.adv .special-title{color:var(--navy-2)}
+.special-box.adv .input-wrap,.special-box.adv select,.special-box.adv input[type=date]{background:#fff}
+.cell.advonly .input-wrap{background:#e6eef9}
+.cell.advonly .ctop label::after{content:"Advanced";margin-left:6px;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--navy-2);background:#dfe8f6;border-radius:999px;padding:1px 6px}
+.cmp tr.advrow th,.cmp tr.advrow td{background:#eef3fa!important}
+.loanwrap .closing{grid-column:1/-1;order:3}
+
+/* Property tax typed by hand: gold edge and a tag, so it is clear it no longer follows the assessment rule */
+.cell.taxcell.typed .input-wrap{box-shadow:inset 0 0 0 2px #C9A84C;background:#fffaf0}
+.cell.taxcell.typed .ctop label::after{content:"Typed in";margin-left:6px;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#7a5c12;background:#f6ecd2;border-radius:999px;padding:1px 6px}
+
 </style>
 </head>
 <body>
 <header class="topbar">
   <div class="brand"><div class="mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M3 22L16 5l13 17-13-5z" fill="currentColor"/><path d="M10 26h12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></div>
   <div><div class="brand-name">V1 <span>LOAN CALCULATOR</span></div><div class="brand-sub">Dash-2 Real Estate</div></div></div>
-  <div class="mode" role="group" aria-label="Detail level"><button type="button" data-mode="basic">Basic</button><button type="button" data-mode="advanced">Advanced</button></div>
 </header>
 <main>
+  <div class="controls">
+    <div class="audience seg" role="group" aria-label="Who is this for" id="audience"></div>
+    <div class="mode seg" role="group" aria-label="Detail level"><button type="button" data-mode="basic">Basic</button><button type="button" data-mode="advanced">Advanced</button></div>
+  </div>
+  <div class="tabwrap">
+    <button type="button" class="tabarrow left" id="tab-left" aria-label="Show earlier tabs" hidden>&lsaquo;</button>
   <nav class="tabs" role="tablist" aria-label="Calculator" id="tabs"></nav>
+    <button type="button" class="tabarrow right" id="tab-right" aria-label="Show more tabs" hidden>&rsaquo;</button>
+  </div>
   <div id="view"></div>
   <footer id="footer"></footer>
 </main>
@@ -199,6 +336,14 @@ html.embed .brand{display:none}html.embed .topbar{justify-content:flex-end;paddi
         summary:'up to 100% of purchase (its FAQ says 95%), 100% of rehab, up to 80% of ARV, rates as low as 8.25%, 12, 18 or 24 months, interest-only, no prepayment penalty.',
         blogExample:{points:1,serviceFee:999,url:'https://www.kiavi.com/blog/understanding-the-math-behind-pricing-a-hard-money-loan',date:'2023-02-23'}},
       dscr:{url:'https://www.kiavi.com/loans/dscr',ratesFrom:6.375,maxLtv:80,minDscr:0.8,seasoningDays:90,method:'rent / (P&I + taxes + insurance + HOA)'}},
+    // Closing cost starting amounts (Virginia purchase). Placeholders to adjust under Advanced, not quotes.
+    // Recordation tax: state 25 cents per $100 on the deed and on the deed of trust (Va. Code 58.1-801, 58.1-803);
+    // assumes the city adds one-third of the state rate (Va. Code 58.1-814 allows it), so 0.3333% in all.
+    closing:{checked:'2026-12-29',stateUrl:'https://law.lis.virginia.gov/vacode/58.1-803',
+      // v2 (Dec 29): checked against four 2026 Hampton Roads ALTA statements; amounts set by Craig (settlement $695, buyer broker transaction fee $395, tax proration 15 days paid to the seller; HOA: one month of dues plus $200 association fees when dues are entered).
+      version:4,
+      defaults:{version:4,hoaFees:200,hoaMonths:1,appraisal:700,credit:350,titlePct:0.30,ownerPct:0.25,settlement:695,brokerFee:395,prorationDays:15,titleSearch:550,recording:125,recordationPct:0.3333,survey:600,termite:110,other:0},
+      assessPct:91,closeDays:45},
     taxRates:[
       {city:'Virginia Beach',rate:0.97,note:'FY27, per $100 assessed',checked:'2026-12-28',url:'https://assessor.virginiabeach.gov/tax-rates'},
       {city:'Norfolk',rate:1.23,note:'FY27 adopted, per $100 assessed',checked:'2026-12-28',url:'https://www.norfolk.gov/DocumentCenter/View/114007/03-Budget-Overview'},
@@ -295,7 +440,8 @@ html.embed .brand{display:none}html.embed .topbar{justify-content:flex-end;paddi
     const loan=cents(baseLoan+vaFinanced);
     const ltv=value?loan/value*100:0, baseLtv=value?baseLoan/value*100:0;
     // Escrow items
-    const taxBasis=deal.taxBasis==='assessment'&&num(deal.assessment)>0?num(deal.assessment):price;
+    // Assessed value: an entered assessment, or a share of the price (91% by default in the app; 100% if not given).
+    const taxBasis=deal.taxBasis==='assessment'&&num(deal.assessment)>0?num(deal.assessment):cents(price*num(deal.assessPct,100)/100);
     const taxMo=cents(taxBasis*num(deal.taxRate)/100/12), insMo=cents(num(deal.insuranceYr)/12), floodMo=cents(num(deal.floodYr)/12), hoaMo=cents(num(deal.hoaMo));
     // Conventional PMI above 80% LTV; ends when balance reaches 78% of original value (scheduled).
     const pmiOn=!isVA&&baseLtv>80+1e-9&&num(deal.pmiRate)>0;
@@ -306,26 +452,77 @@ html.embed .brand{display:none}html.embed .topbar{justify-content:flex-end;paddi
     const points=cents(loan*Math.max(0,num(offer.points))/100), lenderFees=cents(Math.max(0,num(offer.lenderFees))), lenderCredit=cents(Math.max(0,num(offer.lenderCredit)));
     const lenderNet=cents(points+lenderFees-lenderCredit);
     // Rough cash to close
-    const prepaidInterest=cents(loan*rate/100/365*Math.max(0,num(deal.prepaidDays,15)));
-    const escrowDeposit=cents(Math.max(0,num(deal.escrowMonths,2))*(taxMo+insMo+floodMo));
+    // With a closing date: interest runs from closing to the 1st of next month, and escrow follows the tax and insurance calendar.
+    const cd=parseDate(deal.closeDate);
+    const prepaidDays=cd?daysToMonthEnd(cd):Math.max(0,num(deal.prepaidDays,15));
+    const prepaidInterest=cents(loan*rate/100/365*prepaidDays);
+    const escrowDeposit=cd?escrowFromClosing(cd,taxMo,insMo+floodMo,num(deal.insuranceYr)+num(deal.floodYr),num(deal.escrowMonths,2))
+      :cents(Math.max(0,num(deal.escrowMonths,2))*(taxMo+insMo+floodMo));
     const firstYearIns=cents(num(deal.insuranceYr)+num(deal.floodYr));
-    const thirdParty=cents(Math.max(0,num(deal.thirdPartyCosts)));
+    const items=closingItems(deal,price,loan,taxMo*12);
+    const thirdParty=cents(items.reduce((t,x)=>t+x.amount,0));
     const closingCosts=cents(lenderNet+vaCash+thirdParty+prepaidInterest+escrowDeposit+firstYearIns);
-    const sellerCredit=cents(Math.min(Math.max(0,num(deal.sellerCredit)),Math.max(0,closingCosts)));
-    const cashToClose=cents(down+closingCosts-sellerCredit);
+    // Credits are not capped here, so cash to close can go below the down payment or below zero.
+    // creditOver = credit beyond the closing costs. A buyer can't take it as cash or put it toward the down payment,
+    // so in practice that much goes back to the seller or the lender.
+    const sellerCredit=cents(Math.max(0,num(deal.sellerCredit)));
+    const closingAssist=cents(Math.max(0,num(offer.closingAssist)));   // a grant or program credit
+    const cashToClose=cents(down+closingCosts-sellerCredit-closingAssist);
+    const creditOver=cents(Math.max(0,sellerCredit+closingAssist-closingCosts));
+    // For cost, the unusable part comes out of the seller credit first (not a loan cost), then the assistance.
+    const assistLost=cents(Math.min(closingAssist,Math.max(0,creditOver-sellerCredit)));
     // Hold period
     const holdMonths=Math.min(term,Math.max(1,Math.round(num(deal.holdYears,7)*12)));
     const hold=A.totalsThrough(sched,holdMonths);
-    const costOverHold=cents(lenderNet+vaFee+hold.interest+hold.mi);
+    const costOverHold=cents(lenderNet+vaFee+hold.interest+hold.mi-closingAssist+assistLost);
     // Estimated APR: payments plus MI, against loan minus prepaid finance charges (simplified Reg Z).
     const financeCharges=points+lenderFees-lenderCredit+vaFee;
     const flows=sched.rows.map(r=>r.payment+r.mi);
     const apr=loan>0?Math.round(A.irrAnnual(loan-financeCharges,flows)*10000)/10000:0;
     return {price,down,downPct,appraisal,value,appraisalGap:cents(Math.max(0,price-appraisal)),baseLoan,feePct,vaFee,vaFinanced,vaCash,loan,ltv,baseLtv,
       term,rate,pi,taxMo,insMo,floodMo,hoaMo,pmiMo,pmiMonths:sched.pmiMonths,piti,points,lenderFees,lenderCredit,lenderNet,
-      prepaidInterest,escrowDeposit,firstYearIns,thirdParty,closingCosts,sellerCredit,sellerCreditCapped:num(deal.sellerCredit)>sellerCredit+0.005,
+      prepaidDays,prepaidInterest,escrowDeposit,firstYearIns,thirdParty,closingItems:items,assessedValue:taxBasis,closingCosts,sellerCredit,closingAssist,creditOver,
       cashToClose,holdMonths,hold,costOverHold,apr,
       totalInterestFull:A.totalsThrough(sched,term).interest};
+  }
+  function parseDate(x){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(x||''));return m?{y:+m[1],m:+m[2],d:+m[3]}:null;}
+  /* Days of interest from the closing date through the end of that month (closing day counted), as on settlement statements. */
+  function daysToMonthEnd(c){return new Date(Date.UTC(c.y,c.m,0)).getUTCDate()-c.d+1;}
+  /* Initial escrow deposit, aggregate method. First payment is due the 1st of the second month after closing.
+     Taxes are billed June 5 and Dec 5 (six months each; Virginia Beach, Norfolk, Chesapeake) and the lender pays them a month ahead.
+     Insurance renews 12 months after closing. The deposit keeps the account at or above the cushion (2 months) all year.
+     Checked against three of four 2026 ALTA statements to the cent; the fourth lender collected less. */
+  function escrowFromClosing(c,taxMo,insMo,insYear,cushion=2){
+    const close=c.y*12+c.m-1, first=close+2, ev=[];
+    for(let i=first;i<first+12;i++)ev.push([i,0,taxMo+insMo]);
+    for(let i=close+1;i<=first+12;i++){const mon=i%12+1;if(mon===6||mon===12)ev.push([i-1,1,-taxMo*6]);}
+    ev.push([close+12,0.5,-insYear]);
+    ev.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+    let bal=0,low=0;for(const e of ev){bal+=e[2];low=Math.min(low,bal);}
+    return cents(-low+Math.max(0,num(cushion,2))*(taxMo+insMo));
+  }
+  /* Title, recording and other third-party closing costs, line by line. deal.cc holds the amounts (Advanced);
+     without it, the older single figure deal.thirdPartyCosts is used. */
+  function closingItems(deal,price,loan,taxYr=0){
+    const c=deal.cc;
+    if(!c)return num(deal.thirdPartyCosts)>0?[{key:'other',label:'Title and other closing costs',amount:cents(num(deal.thirdPartyCosts))}]:[];
+    const L=[
+      ['appraisal','Appraisal',num(c.appraisal)],
+      ['credit','Credit report',num(c.credit)],
+      ['title',"Lender's title insurance ("+num(c.titlePct)+'% of loan)',loan*num(c.titlePct)/100],
+      ['owner',"Owner's title insurance ("+num(c.ownerPct)+'% of price)',price*num(c.ownerPct)/100],
+      ['settlement','Settlement or closing fee',num(c.settlement)],
+      ['titleSearch','Other title fees (binder, search, courier, update)',num(c.titleSearch)],
+      ['recording','Recording fees',num(c.recording)],
+      ['recordation','Recordation tax ('+num(c.recordationPct)+'% of price and loan)',(price+loan)*num(c.recordationPct)/100],
+      ['brokerFee','Buyer broker transaction fee',num(c.brokerFee)],
+      ['proration','Tax proration ('+num(c.prorationDays)+' days, paid to the seller)',taxYr/365*num(c.prorationDays)],
+      ['hoaFees','HOA transfer and post-closing fees',num(deal.hoaMo)>0?num(c.hoaFees):0],
+      ['hoaDues','HOA dues paid ahead ('+num(c.hoaMonths)+(num(c.hoaMonths)===1?' month)':' months)'),num(deal.hoaMo)*num(c.hoaMonths)],
+      ['survey','Survey',num(c.survey)],
+      ['termite','Termite inspection',num(c.termite)],
+      ['other','Other',num(c.other)]];
+    return L.filter(x=>x[2]>0).map(([key,label,a])=>({key,label,amount:cents(Math.max(0,a))}));
   }
   /* Months for the lower monthly cost to pay back the higher upfront cost. null when it never does. */
   function breakEvenMonths(cheapUpfront,other){
@@ -335,13 +532,14 @@ html.embed .brand{display:none}html.embed .topbar{justify-content:flex-end;paddi
     return Math.ceil(extra/save);
   }
   function compare(deal,offers){
-    const results=offers.map(o=>analyze(deal,o));
+    // An offer can carry its own price and seller credit (dealOverride) to compare offers, not just loans.
+    const results=offers.map(o=>analyze(o.dealOverride?{...deal,...o.dealOverride}:deal,o));
     const idx=(key)=>results.reduce((b,r,i)=>r[key]<results[b][key]-0.004?i:b,0);
     const cheapUp=idx('lenderNet');
     return {results,best:{costOverHold:idx('costOverHold'),cashToClose:idx('cashToClose'),piti:idx('piti'),lenderNet:cheapUp},
       breakEven:results.map((r,i)=>i===cheapUp?0:breakEvenMonths(results[cheapUp],r))};
   }
-  const api={suggestedRate,analyze,compare,breakEvenMonths};
+  const api={suggestedRate,analyze,compare,breakEvenMonths,closingItems,escrowFromClosing,daysToMonthEnd,parseDate};
   if(node)module.exports=api;else root.LFDDeal=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
 
@@ -525,11 +723,13 @@ const MORE_DEFAULTS={
   cm:{grossYr:120000,vacancyPct:5,expenseRatio:40,price:1000000,ltvPct:75,rate:7,amortYears:25,points:1,closing:0,targetDscr:1.25,balloonYears:10}
 };
 const IV=LFDInvest;
+/* Assessed value used for property tax on the investor tabs: the Loan data tab's share of price. */
+function assessedOf(v){const d=S.deal;return v*(d.taxBasis==='assessment'?1:(+d.assessPct||100))/100;}
 let viewUpdate=null;
 function moreState(saved){const out={};for(const k in MORE_DEFAULTS)out[k]={...MORE_DEFAULTS[k],...((saved&&saved[k])||{})};return out;}
 const resetTab=k=>el('button',{type:'button',class:'linkbtn',onclick:()=>{S[k]={...MORE_DEFAULTS[k]};persist();render();}},'Reset this tab');
 const resultCard=(cap,id)=>el('section',{class:'panel result','aria-live':'polite'},
-  el('div',{class:'rtop'},el('span',{class:'paycap',id:id+'-cap'},cap),el('span',{class:'badge',id:id+'-badge'})),
+  el('div',{class:'rtop'},el('span',{class:'paycap',id:id+'-cap'},'02 / '+cap),el('span',{class:'badge',id:id+'-badge'})),
   el('div',{class:'pay',id:id+'-big'}),el('div',{class:'chips',id:id+'-chips'}),el('div',{id:id+'-rows'}));
 const chipsHTML=list=>list.map(([k,v])=>`<span><em>${k}</em> ${v}</span>`).join('');
 const setHTML=(id,h)=>{const e=$(id);if(e)e.innerHTML=h;};
@@ -548,7 +748,7 @@ function buydownView(){
   g.append(selCell('Who pays for it',[['seller','Seller'],['lender','Lender credit'],['builder','Builder'],['buyer','Buyer']],b.payer,v=>b.payer=v));
   if(adv())g.append(selCell('Buydown type',[['2-1','2-1 (two years)'],['1-0','1-0 (one year)'],['3-2-1','3-2-1 (three years)']],b.steps,v=>b.steps=v));
   const yrsTbl=el('table',{class:'cmp',style:'margin-top:10px'});
-  const inputs=el('section',{class:'panel inputs'},
+  const inputs=el('section',{class:'panel inputs'},el('div',{class:'eyebrow'},'01 / Inputs'),
     el('p',{class:'subtext',id:'bd-loan'}),g,
     el('div',{class:'cmpwrap',style:'margin-top:10px'},yrsTbl),
     el('div',{class:'verdict',id:'bd-verdict'}),
@@ -597,20 +797,20 @@ function assumeView(){
   if(a.entitlement==='partial')g.append(moneyCell('Remaining entitlement (from COE)',a,'entitlementAmt',{step:1000,room:200000,hint:'25% of the county loan limit minus what is tied up in open VA loans.'}));
   if(a.entitlement!=='none')g.append(selCell('Substitute entitlement on the assumption',[['yes','Yes'],['no','No']],a.substitute,v=>a.substitute=v));
   g.append(selCell('VA loan history (for new loans)',[['true','First use'],['false','Used VA before']],d.vaFirstUse,v=>d.vaFirstUse=v==='true'));
-  const advBox=adv()?el('div',{class:'special-box'},el('div',{class:'special-title'},'ADVANCED'),el('div',{class:'grid'},
+  const advBox=adv()?el('div',{class:'special-box adv'},el('div',{class:'special-title'},'ADVANCED'),el('div',{class:'grid'},
     moneyCell('Assumption processing fee',a,'processingFee',{step:25,room:1000}),
-    moneyCell('Title and other closing costs',a,'closing',{step:100,room:15000}),
+    moneyCell('Extra closing costs on the assumption',a,'closing',{step:100,room:15000}),
     el('div',{class:'cell checks'},check('Funding fee exempt',a.feeExempt,v=>a.feeExempt=v)))):null;
   const tbl=el('table',{class:'cmp'}),cg=el('colgroup',{},el('col',{class:'lab'}));[0,1,2].forEach(i=>cg.append(el('col',{style:`background:${TINTS[i]}`})));tbl.append(cg);
   const w=el('div',{});
-  w.append(el('section',{class:'panel inputs'},g,el('p',{class:'hint'},'Taxes, insurance and HOA come from the Loan data tab. Loan B puts the same cash as the equity gap down on a new VA loan.'),advBox));
+  w.append(el('section',{class:'panel inputs'},el('div',{class:'eyebrow'},'01 / Inputs'),g,el('p',{class:'hint'},'Taxes, insurance, HOA and closing cost lines come from the Loan data tab. Loan B puts the same cash as the equity gap down on a new VA loan.'),advBox));
   w.append(el('div',{class:'cmpwrap',style:'margin-top:12px'},tbl));
   w.append(el('section',{class:'panel',style:'margin-top:12px'},el('div',{class:'grid'},cell({label:"Years you'll keep the home",get:()=>d.holdYears,set:n=>d.holdYears=Math.min(30,Math.max(1,Math.round(n))),min:1,max:30,step:1,suffix:' yr',slider:false})),el('div',{class:'verdict',id:'as-verdict'}),resetTab('as')));
   viewUpdate=()=>{
     const ent=a.entitlement==='partial'?a.entitlementAmt:a.entitlement==='full'?null:0;
     const as=IV.assumption({price:a.price,balance:a.balance,rate:a.rate,monthsLeft:a.yearsLeft*12,processingFee:a.processingFee,feeExempt:a.feeExempt||d.vaExempt});
     const offer={rate:a.newRate,points:0,lenderFees:loan0().lenderFees,lenderCredit:0,termYears:30};
-    const base={...d,price:a.price,loanType:'va',appraisal:0,sellerCredit:0,thirdPartyCosts:a.closing,vaExempt:a.feeExempt||d.vaExempt};
+    const base={...d,price:a.price,loanType:'va',appraisal:0,sellerCredit:0,vaExempt:a.feeExempt||d.vaExempt};
     const rB=D.analyze({...base,down:as.gap},offer);
     const cDown=a.entitlement==='none'?null:IV.entitlementDown(a.price,ent);
     const rC=D.analyze({...base,down:cDown||0},offer);
@@ -618,8 +818,10 @@ function assumeView(){
     const schA=LFDAmort.schedule(as.loan,a.rate,as.months),hA=LFDAmort.totalsThrough(schA,Math.min(hold,as.months));
     const ti=rB.taxMo+rB.insMo+rB.floodMo+rB.hoaMo;
     const cashNew=r=>r.down+r.vaCash+r.lenderNet+r.thirdParty;
+    // Assumption closing costs: Loan B's title and recording lines without a new appraisal or credit report, plus any extra entered.
+    const aTitle=Math.max(0,rB.thirdParty-(+d.cc.appraisal||0)-(+d.cc.credit||0))+(+a.closing||0);
     const cols=[
-      {name:'Loan A: assume',loan:as.loan,rate:a.rate,term:as.months,pi:as.pi,piti:as.pi+ti,down:as.gap,fee:as.fee,other:as.processingFee+a.closing,cash:as.gap+as.fee+as.processingFee+a.closing,cost:hA.interest+as.fee+as.processingFee,bal:hA.balance},
+      {name:'Loan A: assume',loan:as.loan,rate:a.rate,term:as.months,pi:as.pi,piti:as.pi+ti,down:as.gap,fee:as.fee,other:as.processingFee+aTitle,cash:as.gap+as.fee+as.processingFee+aTitle,cost:hA.interest+as.fee+as.processingFee,bal:hA.balance},
       {name:'Loan B: new VA, same cash down',loan:rB.loan,rate:rB.rate,term:rB.term,pi:rB.pi,piti:rB.piti,down:rB.down,fee:rB.vaFee,other:rB.lenderNet+rB.thirdParty,cash:cashNew(rB),cost:rB.costOverHold,bal:rB.hold.balance},
       {name:cDown?'Loan C: new VA, least down':'Loan C: new VA, $0 down',loan:rC.loan,rate:rC.rate,term:rC.term,pi:rC.pi,piti:rC.piti,down:rC.down,fee:rC.vaFee,other:rC.lenderNet+rC.thirdParty,cash:cashNew(rC),cost:rC.costOverHold,bal:rC.hold.balance}
     ];
@@ -666,20 +868,20 @@ function refiView(){
   if(f.rate==null)f.rate=D.suggestedRate(f.loanType,f.termYears,pmms(),S.offsets);
   const res=resultCard('Cash to you','rf');
   const g=el('div',{class:'grid'});
-  g.append(moneyCell('Home value',f,'value',{step:5000}));
+  g.append(moneyCell('Home value',f,'value',{step:5000,slider:true}));
   g.append(moneyCell('Current loan balance',f,'payoff',{step:5000}));
   g.append(pctCell('Current rate',f,'curRate',{max:10,cap:25}));
   g.append(cell({label:'Years left on current loan',get:()=>f.yearsLeft,set:n=>f.yearsLeft=Math.min(40,Math.max(1,n)),min:1,max:30,step:1,suffix:' yr'}));
   g.append(selCell('New loan type',[['conventional','Conventional'],['va','VA']],f.loanType,v=>{f.loanType=v;f.maxLtv=v==='va'?90:80;}));
   g.append(selCell('New term',termOpts,f.termYears,v=>f.termYears=+v));
-  g.append(pctCell('New rate',f,'rate',{max:12,cap:25}));
+  g.append(pctCell('New rate',f,'rate',{max:12,cap:25,slider:true}));
   g.append(pctCell('Max loan-to-value',f,'maxLtv',{step:1,cap:100,hint:f.loanType==='va'?'VA allows up to 100%; many lenders stop at 90%.':'Conventional cash-out on a home you live in tops out at 80%.'}));
   g.append(moneyCell('Cash you want (0 = the most)',f,'cashWanted',{step:5000,room:200000}));
   g.append(moneyCell('Closing costs',f,'closingCosts',{step:250,room:15000}));
   if(f.loanType==='va')g.append(selCell('VA loan history',[['true','First use'],['false','Used VA before']],d.vaFirstUse,v=>d.vaFirstUse=v==='true'));
-  const advBox=adv()?el('div',{class:'special-box'},el('div',{class:'special-title'},'ADVANCED'),el('div',{class:'grid'},pctCell('Points',f,'points',{max:4,cap:10}),
+  const advBox=adv()?el('div',{class:'special-box adv'},el('div',{class:'special-title'},'ADVANCED'),el('div',{class:'grid'},pctCell('Points',f,'points',{max:4,cap:10}),
     cell({label:"Years you'll keep the loan",get:()=>d.holdYears,set:n=>d.holdYears=Math.min(30,Math.max(1,Math.round(n))),min:1,max:30,step:1,suffix:' yr',slider:false}))):null;
-  const inputs=el('section',{class:'panel inputs'},g,advBox,el('div',{class:'verdict',id:'rf-verdict'}),el('p',{class:'hint'},'Closing costs and points come out of the new loan. Cash is before taxes, prepaids and escrow.'),resetTab('rf'));
+  const inputs=el('section',{class:'panel inputs'},el('div',{class:'eyebrow'},'01 / Inputs'),g,advBox,el('div',{class:'verdict',id:'rf-verdict'}),el('p',{class:'hint'},'Closing costs and points come out of the new loan. Cash is before taxes, prepaids and escrow.'),resetTab('rf'));
   viewUpdate=()=>{
     const r=IV.cashOutRefi({value:f.value,payoff:f.payoff,curRate:f.curRate,curMonthsLeft:f.yearsLeft*12,maxLtv:f.maxLtv,cashWanted:f.cashWanted,loanType:f.loanType,vaFirstUse:d.vaFirstUse,vaExempt:d.vaExempt,rate:f.rate,termYears:f.termYears,points:f.points,closingCosts:f.closingCosts,holdYears:d.holdYears});
     setText('rf-big',r.short?'None':money(r.cashOut));
@@ -710,18 +912,18 @@ function bridgeView(){
   const b=S.br;
   const res=resultCard('Bridge loan amount','bl');
   const g=el('div',{class:'grid'});
-  g.append(moneyCell('Purchase price',b,'purchase',{step:5000}));
+  g.append(moneyCell('Purchase price',b,'purchase',{step:5000,slider:true}));
   g.append(moneyCell('Rehab budget',b,'rehab',{step:1000,room:200000}));
   g.append(moneyCell('After-repair value (ARV)',b,'arv',{step:5000}));
-  g.append(pctCell('Interest rate',b,'rate',{max:15,cap:25}));
+  g.append(pctCell('Interest rate',b,'rate',{max:15,cap:25,slider:true}));
   g.append(pctCell('Origination points',b,'points',{max:4,cap:10}));
   g.append(cell({label:'Months until sold or refinanced',get:()=>b.months,set:n=>b.months=Math.min(24,Math.max(1,Math.round(n))),min:1,max:24,step:1}));
-  const advBox=adv()?el('div',{class:'special-box'},el('div',{class:'special-title'},'ADVANCED'),el('div',{class:'grid'},
+  const advBox=adv()?el('div',{class:'special-box adv'},el('div',{class:'special-title'},'ADVANCED'),el('div',{class:'grid'},
     pctCell('Loan to purchase price',b,'ltcPct',{step:1,max:100}),pctCell('Rehab financed',b,'rehabPct',{step:5,max:100}),pctCell('Max loan to ARV',b,'arvCapPct',{step:1,max:90}),
     moneyCell('Lender service fee',b,'serviceFee',{step:50,room:5000}),moneyCell('Title and other closing costs',b,'otherClosing',{step:100,room:15000}),
     cell({label:'Months of rehab (draws)',get:()=>b.rehabMonths,set:n=>b.rehabMonths=Math.min(24,Math.max(1,Math.round(n))),min:1,max:12,step:1}),
     pctCell('Selling costs if you flip',b,'sellPct',{step:0.5,max:12}))):null;
-  const inputs=el('section',{class:'panel inputs'},g,advBox,el('div',{class:'verdict',id:'bl-verdict'}),kiaviNote(),
+  const inputs=el('section',{class:'panel inputs'},el('div',{class:'eyebrow'},'01 / Inputs'),g,advBox,el('div',{class:'verdict',id:'bl-verdict'}),kiaviNote(),
     el('p',{class:'hint'},'Interest-only on money drawn. Rehab money is drawn evenly over the rehab months after inspections.'),investorCard(),resetTab('br'));
   viewUpdate=()=>{
     const r=IV.bridge(b);
@@ -752,15 +954,15 @@ function brrrrView(){
   g.append(pctCell('Refinance at % of ARV',b,'refiLtvPct',{step:1,max:85}));
   g.append(pctCell('Refinance rate',b,'refiRate',{max:12,cap:25}));
   g.append(cell({label:'Months until refinance',get:()=>b.months,set:n=>b.months=Math.min(24,Math.max(1,Math.round(n))),min:1,max:24,step:1}));
-  const advBox=adv()?el('div',{class:'special-box'},el('div',{class:'special-title'},'ADVANCED'),el('div',{class:'grid'},
+  const advBox=adv()?el('div',{class:'special-box adv'},el('div',{class:'special-title'},'ADVANCED'),el('div',{class:'grid'},
     pctCell('Refinance points',b,'refiPoints',{max:4,cap:10}),moneyCell('Refinance closing costs',b,'refiClosing',{step:250,room:15000}),
     selCell('Refinance term',[[30,'30 years'],[25,'25 years'],[20,'20 years']],b.refiTermYears,v=>b.refiTermYears=+v),
     moneyCell('Insurance per year (for lender ratio)',b,'insYr',{step:50,room:6000}))):null;
-  const inputs=el('section',{class:'panel inputs'},g,advBox,el('div',{class:'verdict',id:'bb-verdict'}),
+  const inputs=el('section',{class:'panel inputs'},el('div',{class:'eyebrow'},'01 / Inputs'),g,advBox,el('div',{class:'verdict',id:'bb-verdict'}),
     sourceLine(`Bridge terms (rate ${pct(b.rate,2)}, ${pct(b.points,2)} points, ${pct(b.ltcPct,0)} of purchase, ${pct(b.rehabPct,0)} of rehab) come from the Investor bridge tab. Kiavi's DSCR rental loan goes up to ${T.kiavi.dscr.maxLtv}% LTV and allows cash-out after ${T.kiavi.dscr.seasoningDays} days, per <a href="${T.kiavi.dscr.url}" target="_blank" rel="noopener noreferrer">kiavi.com</a>.`),
     investorCard(),resetTab('br'));
   viewUpdate=()=>{
-    const taxesYr=b.arv*d.taxRate/100;
+    const taxesYr=assessedOf(b.arv)*d.taxRate/100;
     const r=IV.brrrr({...b,taxesYr});
     setText('bb-big',r.cashLeft<=0?money(0):money(r.cashLeft));
     setText('bb-badge',r.cashLeft<=0?'ALL CASH BACK':'DSCR '+ratio(r.dscr));
@@ -782,19 +984,19 @@ function dscrView(){
   const s=S.ds,d=S.deal;
   const res=resultCard('Highest price for your target DSCR','ds');
   const g=el('div',{class:'grid'});
-  g.append(moneyCell('Monthly rent',s,'rent',{step:50,room:5000}));
+  g.append(moneyCell('Monthly rent',s,'rent',{step:50,room:5000,slider:true}));
   g.append(pctCell('Expense ratio',s,'expenseRatio',{step:1,max:70,hint:'Taxes, insurance, repairs, vacancy and management as a share of rent.'}));
   g.append(cell({label:'Target DSCR',get:()=>s.targetDscr,set:n=>s.targetDscr=Math.min(3,n),max:2,step:0.05,slider:false}));
-  g.append(moneyCell('Purchase price',s,'price',{step:5000}));
+  g.append(moneyCell('Purchase price',s,'price',{step:5000,slider:true}));
   g.append(pctCell('Down payment',s,'downPct',{step:1,max:50}));
-  g.append(pctCell('Interest rate',s,'rate',{max:12,cap:25}));
-  const advBox=adv()?el('div',{class:'special-box'},el('div',{class:'special-title'},'ADVANCED'),el('div',{class:'grid'},
+  g.append(pctCell('Interest rate',s,'rate',{max:12,cap:25,slider:true}));
+  const advBox=adv()?el('div',{class:'special-box adv'},el('div',{class:'special-title'},'ADVANCED'),el('div',{class:'grid'},
     pctCell('Points',s,'points',{max:4,cap:10}),selCell('Term',[[30,'30 years'],[25,'25 years'],[20,'20 years']],s.termYears,v=>s.termYears=+v),
     moneyCell('Insurance per year (for lender ratio)',s,'insYr',{step:50,room:6000}))):null;
-  const inputs=el('section',{class:'panel inputs'},g,advBox,el('div',{class:'verdict',id:'ds-verdict'}),
+  const inputs=el('section',{class:'panel inputs'},el('div',{class:'eyebrow'},'01 / Inputs'),g,advBox,el('div',{class:'verdict',id:'ds-verdict'}),
     sourceLine(`DSCR here = net operating income \u00f7 principal and interest. Kiavi figures it as rent \u00f7 (principal, interest, taxes, insurance and HOA), up to ${T.kiavi.dscr.maxLtv}% LTV, from ${pct(T.kiavi.dscr.ratesFrom,3)}, per <a href="${T.kiavi.dscr.url}" target="_blank" rel="noopener noreferrer">kiavi.com</a>. Taxes use the Loan data city rate.`),resetTab('ds'));
   viewUpdate=()=>{
-    const taxesYr=s.price*d.taxRate/100;
+    const taxesYr=assessedOf(s.price)*d.taxRate/100;
     const r=IV.dscrLoan({...s,taxesYr});
     setText('ds-big',money(r.maxPrice));
     setText('ds-badge','AT '+ratio(s.targetDscr)+' · '+pct(s.downPct,0)+' DOWN');
@@ -816,16 +1018,16 @@ function commView(){
   g.append(moneyCell('Gross revenue per year',c,'grossYr',{step:5000,room:500000}));
   g.append(pctCell('Vacancy and credit loss',c,'vacancyPct',{step:1,max:30}));
   g.append(pctCell('Expense ratio',c,'expenseRatio',{step:1,max:80,hint:'Operating expenses as a share of collected revenue.'}));
-  g.append(moneyCell('Purchase price',c,'price',{step:25000,room:5000000}));
+  g.append(moneyCell('Purchase price',c,'price',{step:25000,room:5000000,slider:true}));
   g.append(pctCell('Loan-to-value',c,'ltvPct',{step:1,max:90}));
-  g.append(pctCell('Interest rate',c,'rate',{max:12,cap:25}));
+  g.append(pctCell('Interest rate',c,'rate',{max:12,cap:25,slider:true}));
   g.append(cell({label:'Amortization',get:()=>c.amortYears,set:n=>c.amortYears=Math.min(40,Math.max(1,Math.round(n))),min:1,max:30,step:1,suffix:' yr'}));
   g.append(pctCell('Points',c,'points',{max:4,cap:10}));
   g.append(cell({label:'Target DSCR',get:()=>c.targetDscr,set:n=>c.targetDscr=Math.min(3,n),max:2,step:0.05,slider:false}));
-  const advBox=adv()?el('div',{class:'special-box'},el('div',{class:'special-title'},'ADVANCED'),el('div',{class:'grid'},
+  const advBox=adv()?el('div',{class:'special-box adv'},el('div',{class:'special-title'},'ADVANCED'),el('div',{class:'grid'},
     cell({label:'Balloon (loan term)',get:()=>c.balloonYears,set:n=>c.balloonYears=Math.min(40,Math.max(0,Math.round(n))),max:25,step:1,suffix:' yr'}),
     moneyCell('Closing costs',c,'closing',{step:1000,room:50000}))):null;
-  const inputs=el('section',{class:'panel inputs'},g,advBox,el('div',{class:'verdict',id:'cm-verdict'}),resetTab('cm'));
+  const inputs=el('section',{class:'panel inputs'},el('div',{class:'eyebrow'},'01 / Inputs'),g,advBox,el('div',{class:'verdict',id:'cm-verdict'}),resetTab('cm'));
   viewUpdate=()=>{
     const r=IV.commercial(c);
     setText('cm-big',ratio(r.dscr));
@@ -863,17 +1065,30 @@ function sampleOffers(){
     {name:'Loan C',rate:r15,points:0,lenderFees:1500,lenderCredit:0,termYears:15}
   ];
 }
+/* Closing date: 45 days from today unless changed. */
+function closeDefault(){const t=new Date();t.setDate(t.getDate()+T.closing.closeDays);return t.toISOString().slice(0,10);}
+const todayISO=()=>new Date().toISOString().slice(0,10);
 function defaults(){
   return {mode:'basic',tab:'loan',selected:0,downMode:'percent',showPartner:'both',
     baseline:{rate30:T.pmms.rate30,rate15:T.pmms.rate15,week:T.pmms.week},offsets:{...T.offsets},
-    deal:{price:450000,down:0,loanType:'va',vaFirstUse:true,vaExempt:false,vaFinanceFee:true,city:T.taxRates[0].city,taxRate:T.taxRates[0].rate,taxBasis:'price',assessment:0,
-      appraisal:0,insuranceYr:2400,floodYr:0,hoaMo:0,holdYears:7,pmiRate:0.5,thirdPartyCosts:0,sellerCredit:0,escrowMonths:2,prepaidDays:15},
+    deal:{price:450000,down:0,loanType:'va',vaFirstUse:true,vaExempt:false,vaFinanceFee:true,city:T.taxRates[0].city,taxRate:T.taxRates[0].rate,taxBasis:'pct',assessPct:T.closing.assessPct,assessment:0,closeDate:closeDefault(),
+      appraisal:0,insuranceYr:2400,floodYr:0,hoaMo:0,holdYears:7,pmiRate:0.5,thirdPartyCosts:0,cc:{...T.closing.defaults},sellerCredit:0,escrowMonths:2,prepaidDays:15},
     offers:sampleOffers(),...moreState()};
 }
 let S=defaults();
-try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved&&saved.deal&&Array.isArray(saved.offers)&&saved.offers.length){S={...S,...saved,deal:{...S.deal,...saved.deal},baseline:{...S.baseline,...saved.baseline},offsets:{...S.offsets,...saved.offsets},...moreState(saved)};}}catch{}
-const TABS=[['loan','Loan data'],['compare','Compare lenders'],['detail','Payment detail'],['cash','Cash to close'],['buydown','2-1 buydown'],['assume','VA assumption'],['refi','Refinance'],['bridge','Investor bridge'],['brrrr','BRRRR'],['dscr','DSCR'],['comm','Commercial']];
-S.tab='loan'; // always open on Loan data
+try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved&&saved.deal&&Array.isArray(saved.offers)&&saved.offers.length){S={...S,...saved,deal:{...S.deal,...saved.deal,cc:{...T.closing.defaults,...((saved.deal&&saved.deal.cc)||{})}},baseline:{...S.baseline,...saved.baseline},offsets:{...S.offsets,...saved.offsets},...moreState(saved)};}}catch{}
+const TABS=[['loan','Loan data'],['compare','Compare loans'],['detail','Payment detail'],['buydown','2-1 buydown'],['assume','VA assumption'],['refi','Refinance'],['bridge','Investor bridge','invest'],['brrrr','BRRRR','invest'],['dscr','DSCR','invest'],['comm','Commercial','invest']];
+/* Homebuyer and Investor each show their own set of tabs. */
+if(S.audience!=='invest')S.audience='home';
+const tabsFor=a=>TABS.filter(t=>(t[2]==='invest')===(a==='invest'));
+S.tab=tabsFor(S.audience)[0][0]; // always open on the first tab of the set
+// Older saves: closing cost lines from before the ALTA check, tax on full price, or a closing date that has passed.
+if(!S.deal.cc||S.deal.cc.version!==T.closing.version){const other=(S.deal.cc&&S.deal.cc.other)||0;S.deal.cc={...T.closing.defaults,other};}
+if(S.deal.taxBasis==='price'){S.deal.taxBasis='pct';S.deal.assessPct=T.closing.assessPct;}
+if(S.deal.assessPct==null)S.deal.assessPct=T.closing.assessPct;
+if(!S.deal.closeDate||S.deal.closeDate<todayISO())S.deal.closeDate=closeDefault();
+// An older single closing-cost figure moves into the Other line.
+if(S.deal.thirdPartyCosts>0){S.deal.cc.other=(S.deal.cc.other||0)+S.deal.thirdPartyCosts;S.deal.thirdPartyCosts=0;}
 {const ren={'Your loan':'Loan A','Lender A':'Loan A','Lender B':'Loan B','Lender C':'Loan C','Lender D':'Loan D'};S.offers.forEach(o=>{if(ren[o.name])o.name=ren[o.name];});}
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch{}};
 const adv=()=>S.mode==='advanced';
@@ -882,23 +1097,42 @@ const suggested=o=>D.suggestedRate(S.deal.loanType,o.termYears,pmms(),S.offsets)
 const loan0=()=>S.offers[0];
 let syncers=[];
 
+
+/* Dollar boxes show commas (150,000 vs 1,500,000). The math always reads the plain number. */
+const fmtMoneyInput=v=>{const n=+v;return v===''||v==null||!Number.isFinite(n)?'':n.toLocaleString('en-US',{maximumFractionDigits:2});};
+const parseMoney=x=>{const t=String(x).replace(/[^0-9.]/g,'');return t===''||t==='.'?NaN:+t;};
+function liveCommas(inp){
+  inp.addEventListener('input',()=>{
+    const pos=inp.selectionStart??inp.value.length,before=inp.value;
+    const after=before.slice(pos).replace(/[^0-9.]/g,'').length;
+    const raw=before.replace(/[^0-9.]/g,''),parts=raw.split('.');
+    let intp=parts[0].replace(/^0+(?=[0-9])/,'');
+    let out=(intp?Number(intp).toLocaleString('en-US'):'')+(parts.length>1?'.'+parts.slice(1).join('').slice(0,2):'');
+    if(!intp&&parts.length>1)out='0'+out;
+    inp.value=out;
+    let p=out.length,c=0;while(p>0&&c<after){p--;if(/[0-9.]/.test(out[p]))c++;}
+    try{inp.setSelectionRange(p,p);}catch{}
+  });
+}
 /* Compact field: label over a number box. In Advanced a slider sits under it, kept in step like V1. */
 function cell({label,get,set,min=0,max,step=1,prefix='',suffix='',kind='',hint='',switcher,slider,wide}){
   const id=uid();
-  const input=el('input',{type:'number',inputmode:'decimal',id,step:'any',min,'aria-label':label});
+  const isMoney=kind==='money';
+  const input=el('input',{type:isMoney?'text':'number',inputmode:'decimal',id,step:'any',min,'aria-label':label});
+  if(isMoney)liveCommas(input);
   const top=el('div',{class:'ctop'},el('label',{for:id},label));
   if(switcher){const sw=el('div',{class:'switch'});switcher.options.forEach(([v,t])=>sw.append(el('button',{type:'button',class:switcher.value===v?'active':'','aria-pressed':String(switcher.value===v),onclick:()=>{switcher.pick(v);render();}},t)));top.append(sw);}
   const note=el('span',{class:'cnote'});
   const box=el('div',{class:'input-wrap'},prefix?el('span',{class:'unit'},prefix):null,input,suffix?el('span',{class:'unit'},suffix):null);
   const wrap=el('div',{class:'cell'+(wide?' wide':'')},top,box,note);
-  const showSlider=slider!==false&&adv();
+  const showSlider=slider===true||(slider!==false&&adv());
   const range=showSlider?el('input',{type:'range',min,step,'aria-label':label+' slider'}):null;
   if(range)wrap.append(range);
   if(hint)wrap.append(el('div',{class:'hint'},hint));
   const getMax=typeof max==='function'?max:()=>max;
-  const sync=()=>{const v=+get()||0;if(document.activeElement!==input)input.value=Number(v.toFixed(kind==='money'?2:3));if(range){const high=Math.max(min,getMax(),v);range.max=high;range.value=v;}if(switcher&&switcher.note)note.textContent=switcher.note();};
+  const sync=()=>{const v=+get()||0;if(document.activeElement!==input)input.value=isMoney?fmtMoneyInput(Number(v.toFixed(2))):Number(v.toFixed(3));if(range){const high=Math.max(min,getMax(),v);range.max=high;range.value=v;}if(switcher&&switcher.note)note.textContent=switcher.note();};
   const change=n=>{if(!Number.isFinite(n))return;set(Math.max(min,n));persist();update();};
-  input.addEventListener('input',()=>{if(input.value!=='')change(+input.value);});
+  input.addEventListener('input',()=>{if(input.value!=='')change(isMoney?parseMoney(input.value):+input.value);});
   input.addEventListener('blur',sync);
   if(range)range.addEventListener('input',()=>change(+range.value));
   syncers.push(sync);return wrap;
@@ -908,55 +1142,68 @@ function check(label,value,onchange){const x=el('input',{type:'checkbox'});x.che
 const roomFor=(start,v)=>Math.max(start,Math.ceil((v||0)/start)*start);
 const termOpts=[[30,'30 years'],[20,'20 years'],[15,'15 years'],[10,'10 years']];
 
+/* Property tax, yearly, in Basic. It is the assessed value times the city rate. Typing a tax fixes the assessed value that
+   produces it (shown in Advanced), so the tax stays as typed when the price changes, until they go back to a share of price. */
+const assessedNow=()=>{const d=S.deal;return d.taxBasis==='assessment'&&d.assessment>0?d.assessment:d.price*(+d.assessPct||0)/100;};
+function taxCell(){
+  const d=S.deal;
+  const c=cell({label:'Property tax per year',get:()=>Math.round(assessedNow()*(+d.taxRate||0)/100),set:n=>{const r=+d.taxRate||0;if(r<=0)return;d.taxBasis='assessment';d.assessment=Math.round(n/r*100);d.taxTyped=true;},
+    max:()=>roomFor(15000,assessedNow()*(+d.taxRate||0)/100),step:50,prefix:'$',kind:'money'});
+  c.classList.add('taxcell');
+  return c;
+}
+/* Marks a field that shows only in Advanced with a light tint. */
+const advTint=(on,node)=>{if(on)node.classList.add('advonly');return node;};
 /* ---------- Loan data tab ---------- */
 function loanView(){
   const d=S.deal,o=loan0(),isPct=S.downMode==='percent';
   const res=el('section',{class:'panel result','aria-live':'polite'},
-    el('div',{class:'rtop'},el('span',{class:'paycap'},'Monthly payment (PITI)'),el('span',{class:'badge',id:'l-badge'})),
+    el('div',{class:'rtop'},el('span',{class:'paycap'},'02 / Monthly payment (PITI)'),el('span',{class:'badge',id:'l-badge'})),
     el('div',{class:'pay',id:'l-piti'}),el('div',{class:'chips',id:'l-chips'}),el('div',{class:'facts',id:'l-facts'}));
   const g=el('div',{class:'grid'});
   g.append(selCell('Loan type',[['va','VA'],['conventional','Conventional']],d.loanType,v=>d.loanType=v));
   g.append(selCell('Term',termOpts,o.termYears,v=>o.termYears=+v));
-  g.append(cell({label:'Purchase price',get:()=>d.price,set:n=>{const ratio=d.price>0?d.down/d.price:0;d.price=Math.min(n,1e8);if(S.downMode==='percent')d.down=d.price*ratio;d.down=Math.min(d.down,d.price);},max:()=>roomFor(1000000,d.price),step:5000,prefix:'$',kind:'money'}));
+  g.append(cell({label:'Purchase price',get:()=>d.price,set:n=>{const ratio=d.price>0?d.down/d.price:0;d.price=Math.min(n,1e8);if(S.downMode==='percent')d.down=d.price*ratio;d.down=Math.min(d.down,d.price);},max:()=>roomFor(1000000,d.price),step:5000,prefix:'$',kind:'money',slider:true}));
   g.append(cell({label:'Down payment',get:()=>isPct?(d.price?d.down/d.price*100:0):d.down,set:n=>{d.down=Math.min(d.price,isPct?d.price*n/100:n);},max:()=>isPct?100:Math.max(d.price,1),step:isPct?0.5:1000,prefix:isPct?'':'$',suffix:isPct?'%':'',kind:isPct?'':'money',
-    switcher:{value:S.downMode,options:[['percent','%'],['dollar','$']],pick:v=>S.downMode=v,note:()=>isPct?money(d.down):pct(d.price?d.down/d.price*100:0)}}));
-  g.append(cell({label:'Interest rate',get:()=>o.rate,set:n=>o.rate=Math.min(n,25),max:12,step:0.125,suffix:'%'}));
+    slider:true,switcher:{value:S.downMode,options:[['percent','%'],['dollar','$']],pick:v=>S.downMode=v,note:()=>isPct?money(d.down):pct(d.price?d.down/d.price*100:0)}}));
+  g.append(cell({label:'Interest rate',get:()=>o.rate,set:n=>o.rate=Math.min(n,25),max:12,step:0.125,suffix:'%',slider:true}));
   const cityOpts=T.taxRates.map(t=>[t.city,t.rate!=null?`${t.city} ($${t.rate.toFixed(2)})`:t.city]);
   g.append(selCell('City (tax per $100)',cityOpts,d.city,v=>{d.city=v;const t=T.taxRates.find(x=>x.city===v);if(t&&t.rate!=null)d.taxRate=t.rate;}));
+  g.append(taxCell());
   g.append(cell({label:'Insurance per year',get:()=>d.insuranceYr,set:n=>d.insuranceYr=n,max:()=>roomFor(6000,d.insuranceYr),step:50,prefix:'$',kind:'money'}));
   g.append(cell({label:'HOA per month',get:()=>d.hoaMo,set:n=>d.hoaMo=n,max:()=>roomFor(1000,d.hoaMo),step:5,prefix:'$',kind:'money'}));
+  g.append(cell({label:'Seller credit (concession)',get:()=>d.sellerCredit,set:n=>d.sellerCredit=n,max:()=>roomFor(20000,d.sellerCredit),step:250,prefix:'$',kind:'money'}));
+  g.append(cell({label:'Lender credit',get:()=>o.lenderCredit,set:n=>o.lenderCredit=n,max:()=>roomFor(10000,o.lenderCredit),step:50,prefix:'$',kind:'money'}));
+  g.append(cell({label:'Closing cost assistance',get:()=>o.closingAssist||0,set:n=>o.closingAssist=n,max:()=>roomFor(10000,o.closingAssist),step:50,prefix:'$',kind:'money'}));
   const cityRow=T.taxRates.find(t=>t.city===d.city);
-  if(!cityRow||cityRow.rate==null||adv())g.append(cell({label:'Tax rate per $100',get:()=>d.taxRate,set:n=>{d.taxRate=Math.min(n,10);const t=T.taxRates.find(x=>x.city===d.city);if(t&&t.rate!==n)d.city=T.taxRates.at(-1).city;},max:2,step:0.01,prefix:'$'}));
+  if(!cityRow||cityRow.rate==null||adv())g.append(advTint(cityRow&&cityRow.rate!=null,cell({label:'Tax rate per $100',get:()=>d.taxRate,set:n=>{d.taxRate=Math.min(n,10);const t=T.taxRates.find(x=>x.city===d.city);if(t&&t.rate!==n)d.city=T.taxRates.at(-1).city;},max:2,step:0.01,prefix:'$'})));
   if(d.loanType==='va'){
     g.append(selCell('VA loan history',[['true','First use'],['false','Used VA before']],d.vaFirstUse,v=>d.vaFirstUse=v==='true'));
     g.append(el('div',{class:'cell checks'},check('Fee exempt',d.vaExempt,v=>d.vaExempt=v),check('Roll fee into loan',d.vaFinanceFee,v=>d.vaFinanceFee=v)));
   }
-  const inputs=el('section',{class:'panel inputs','aria-label':'Loan data'},g);
+  const inputs=el('section',{class:'panel inputs','aria-label':'Loan data'},el('div',{class:'eyebrow'},'01 / Loan details'),g);
+  inputs.append(el('div',{class:'hint taxline'},el('span',{id:'tax-line'}),' ',el('button',{type:'button',class:'linkbtn',id:'tax-reset',style:'display:none',onclick:()=>{d.taxBasis='pct';d.taxTyped=false;persist();render();}},'Go back to '+T.closing.assessPct+'% of price')));
   if(d.loanType==='va')inputs.append(el('div',{class:'hint',id:'va-line'}));
   if(adv())inputs.append(advancedBox());
-  else inputs.append(el('p',{class:'hint'},'Advanced adds points and fees, appraisal, flood, PMI, closing costs, seller credit and the Freddie Mac rate baseline.'));
+  else inputs.append(el('p',{class:'hint'},'Advanced adds points and fees, appraised value, flood, PMI, each closing cost line, and the Freddie Mac rate baseline.'));
   inputs.append(el('button',{type:'button',class:'linkbtn',onclick:()=>{const keep={mode:S.mode,tab:S.tab};S={...defaults(),...keep};persist();render();}},'Reset to sample numbers'));
-  return el('div',{class:'loanwrap'},res,inputs);
+  return el('div',{class:'loanwrap'},res,inputs,closingPanel('c-cash'));
 }
 function advancedBox(){
-  const d=S.deal,o=loan0(),a=el('div',{class:'special-box'},el('div',{class:'special-title'},'ADVANCED'));
+  const d=S.deal,o=loan0(),a=el('div',{class:'special-box adv'},el('div',{class:'special-title'},'ADVANCED'));
   const g=el('div',{class:'grid'});
   g.append(cell({label:'Points',get:()=>o.points,set:n=>o.points=Math.min(n,10),max:4,step:0.125,suffix:'%'}));
   g.append(cell({label:'Lender fees',get:()=>o.lenderFees,set:n=>o.lenderFees=n,max:()=>roomFor(10000,o.lenderFees),step:50,prefix:'$',kind:'money'}));
-  g.append(cell({label:'Lender credit',get:()=>o.lenderCredit,set:n=>o.lenderCredit=n,max:()=>roomFor(10000,o.lenderCredit),step:50,prefix:'$',kind:'money'}));
   g.append(cell({label:'Appraised value',get:()=>d.appraisal||d.price,set:n=>d.appraisal=n,max:()=>roomFor(1000000,d.appraisal||d.price),step:5000,prefix:'$',kind:'money'}));
-  g.append(selCell('Tax figured on',[['price','Purchase price'],['assessment','Current assessment']],d.taxBasis,v=>d.taxBasis=v));
-  if(d.taxBasis==='assessment')g.append(cell({label:'Current assessment',get:()=>d.assessment,set:n=>d.assessment=n,max:()=>roomFor(1000000,d.assessment),step:5000,prefix:'$',kind:'money'}));
+  g.append(selCell('Assessed value',[['pct','Share of price'],['assessment','Enter the assessment']],d.taxBasis,v=>{d.taxBasis=v;d.taxTyped=false;if(v==='assessment'&&!(d.assessment>0))d.assessment=Math.round(d.price*(+d.assessPct||0)/100);}));
+  if(d.taxBasis==='assessment')g.append(cell({label:'Current assessment',get:()=>d.assessment,set:n=>{d.assessment=n;d.taxTyped=false;},max:()=>roomFor(1000000,d.assessment),step:5000,prefix:'$',kind:'money'}));
+  else g.append(cell({label:'Assessed value (% of price)',get:()=>d.assessPct,set:n=>d.assessPct=Math.min(n,200),max:120,step:1,suffix:'%',slider:false}));
   g.append(cell({label:'Flood insurance per year',get:()=>d.floodYr,set:n=>d.floodYr=n,max:()=>roomFor(3000,d.floodYr),step:50,prefix:'$',kind:'money'}));
   if(d.loanType==='conventional')g.append(cell({label:'PMI rate per year',get:()=>d.pmiRate,set:n=>d.pmiRate=Math.min(n,3),max:1.5,step:0.01,suffix:'%'}));
-  g.append(cell({label:'Title and other closing costs',get:()=>d.thirdPartyCosts,set:n=>d.thirdPartyCosts=n,max:()=>roomFor(15000,d.thirdPartyCosts),step:100,prefix:'$',kind:'money'}));
-  g.append(cell({label:'Seller credit',get:()=>d.sellerCredit,set:n=>d.sellerCredit=n,max:()=>roomFor(20000,d.sellerCredit),step:250,prefix:'$',kind:'money'}));
-  g.append(cell({label:'Escrow cushion (months)',get:()=>d.escrowMonths,set:n=>d.escrowMonths=Math.min(12,Math.round(n)),max:6,step:1}));
-  g.append(cell({label:'Prepaid interest (days)',get:()=>d.prepaidDays,set:n=>d.prepaidDays=Math.min(31,Math.round(n)),max:31,step:1}));
-  a.append(g);
+  a.append(g,el('div',{class:'hint taxmath',id:'tax-math'}));
   a.append(el('p',{class:'hint'},'Insurance $2,400 and PMI 0.5% are placeholders. Appraisal below price raises LTV and can add PMI. Loan programs cap seller credits.'));
   // Rate baseline
-  const b=el('div',{class:'special-box',style:'margin-top:12px'},el('div',{class:'special-title'},'RATE BASELINE: FREDDIE MAC WEEKLY AVERAGE'));
+  const b=el('div',{class:'special-box adv',style:'margin-top:12px'},el('div',{class:'special-title'},'RATE BASELINE: FREDDIE MAC WEEKLY AVERAGE'));
   const bg=el('div',{class:'grid'});
   bg.append(cell({label:'30-year average',get:()=>S.baseline.rate30,set:n=>S.baseline.rate30=n,max:12,step:0.01,suffix:'%',slider:false}));
   bg.append(cell({label:'15-year average',get:()=>S.baseline.rate15,set:n=>S.baseline.rate15=n,max:12,step:0.01,suffix:'%',slider:false}));
@@ -983,21 +1230,40 @@ function compareView(){
     hr.append(th);});
   thead.append(hr);tbl.append(thead);
   const tb=el('tbody');
-  const num=(key,suffix,prefix,step)=>(td,o)=>{const inp=el('input',{type:'number',inputmode:'decimal',step:step||'any',min:0,'aria-label':o.name+' '+key,value:o[key]});inp.oninput=()=>{if(inp.value!==''&&Number.isFinite(+inp.value)){o[key]=Math.max(0,+inp.value);persist();update();}};td.append(el('div',{class:'input-wrap'},prefix?el('span',{class:'unit'},prefix):null,inp,suffix?el('span',{class:'unit'},suffix):null));};
+  const num=(key,suffix,prefix,step)=>(td,o)=>{const m=prefix==='$';const inp=el('input',{type:m?'text':'number',inputmode:'decimal',step:step||'any',min:0,'aria-label':o.name+' '+key});inp.value=m?fmtMoneyInput(o[key]??''):(o[key]??'');if(m)liveCommas(inp);inp.oninput=()=>{const v=m?parseMoney(inp.value):+inp.value;if(inp.value!==''&&Number.isFinite(v)){o[key]=Math.max(0,v);persist();update();}};td.append(el('div',{class:'input-wrap'},prefix?el('span',{class:'unit'},prefix):null,inp,suffix?el('span',{class:'unit'},suffix):null));};
+  // Offer rows: Loan A uses the Loan data price and seller credit; B, C, D copy it unless "Different offer" is ticked.
+  const offerCell=(key,getA,setA,step)=>(td,o,i)=>{
+    const own=i>0&&o.ownOffer;
+    const inp=el('input',{type:'text',inputmode:'decimal',id:`${key}in-${i}`,'aria-label':o.name+' '+key});
+    inp.value=fmtMoneyInput(i===0?getA():own?(o[key]??getA()):getA());liveCommas(inp);
+    if(i>0&&!own){inp.disabled=true;inp.classList.add('copied');}
+    inp.oninput=()=>{const pv=parseMoney(inp.value);if(inp.value===''||!Number.isFinite(pv))return;const v=Math.max(0,pv);if(i===0)setA(v);else o[key]=v;persist();update();};
+    td.append(el('div',{class:'input-wrap'+(i>0&&!own?' copied':'')},el('span',{class:'unit'},'$'),inp));
+  };
+  // One small row of tick boxes above the offer rows, so the price and seller credit rows stay the same height as the rest.
+  tb.append(tr('Different offer',(td,o,i)=>{
+    if(i===0){td.append(el('span',{class:'hint',style:'margin:0'},'Loan data offer'));return;}
+    const x=el('input',{type:'checkbox','aria-label':o.name+' different offer'});x.checked=!!o.ownOffer;
+    x.onchange=()=>{o.ownOffer=x.checked;if(x.checked){if(!(o.price>0))o.price=S.deal.price;if(o.sellerCredit==null)o.sellerCredit=S.deal.sellerCredit;}persist();render();};
+    td.append(el('label',{class:'checkline own'},x,'Own price'));},'ownrow'));
+  tb.append(tr('Purchase price',offerCell('price',()=>d.price,v=>{const ratio=d.price>0?d.down/d.price:0;d.price=Math.min(v,1e8);if(S.downMode==='percent')d.down=d.price*ratio;d.down=Math.min(d.down,d.price);},1000)));
+  if(S.offers.some((o,i)=>i>0&&o.ownOffer))tb.append(tr('Down payment',(td,o,i)=>td.id='dp-'+i));
+  tb.append(tr('Seller credit (concession)',offerCell('sellerCredit',()=>d.sellerCredit,v=>{d.sellerCredit=v;},250)));
   tb.append(tr('Interest rate',num('rate','%','',0.125)));
-  if(adv())tb.append(tr('Suggested',(td,o,i)=>td.append(el('div',{class:'suggest',id:'sug-'+i}))));
+  if(adv())tb.append(tr('Suggested',(td,o,i)=>td.append(el('div',{class:'suggest',id:'sug-'+i})),'advrow'));
   tb.append(tr('Term',(td,o)=>{const t=el('select',{'aria-label':o.name+' term'});[[30,'30 yr'],[20,'20 yr'],[15,'15 yr'],[10,'10 yr']].forEach(([v,x])=>t.append(el('option',{value:v},x)));t.value=o.termYears;t.onchange=()=>{o.termYears=+t.value;persist();update();};td.append(t);}));
   tb.append(tr('Points',num('points','%','',0.125)));
   tb.append(tr('Lender fees',num('lenderFees','','$',50)));
-  if(adv())tb.append(tr('Lender credit',num('lenderCredit','','$',50)));
+  tb.append(tr('Lender credit',num('lenderCredit','','$',50)));
+  tb.append(tr('Closing cost assistance',num('closingAssist','','$',50)));
   tb.append(tr('Monthly payment (PITI)',(td,o,i)=>td.append(el('div',{class:'cpay',id:'piti-'+i})),'piti'));
-  const out=[['pi','Principal and interest'],['ti','Taxes, insurance, HOA'],['mi','Mortgage insurance'],['pts','Points cost'],['lc','Lender costs after credits'],['ctc','Cash to close (rough)'],['apr','Est. APR'],['coh','Cost over your years']];
+  const out=[['pi','Principal and interest'],['ti','Taxes, insurance, HOA'],['mi','Mortgage insurance'],['pts','Points cost'],['lc','Lender costs after credits'],['cc','Closing costs'],['ctc','Cash to close'],['apr','Est. APR'],['coh','Cost over your years']];
   out.forEach(([k,l])=>tb.append(tr(l,(td,o,i)=>td.id=`${k}-${i}`,k==='coh'?'total':k==='ctc'?'em':'row-'+k)));
   tb.append(tr('Notes',(td,o,i)=>td.append(el('div',{class:'cnotes',id:'note-'+i})),'notes'));
   tbl.append(tb);
   w.append(el('div',{class:'cmpwrap'},tbl));
   w.append(el('section',{class:'panel',style:'margin-top:12px'},el('div',{class:'grid'},cell({label:"Years you'll keep the home",get:()=>d.holdYears,set:n=>d.holdYears=Math.min(30,Math.max(1,Math.round(n))),min:1,max:30,step:1,suffix:' yr',slider:false})),el('div',{class:'verdict',id:'verdict'})));
-  if(n<4)w.append(el('button',{class:'secondary',type:'button',style:'margin-top:10px',onclick:()=>{const o={name:'Loan '+String.fromCharCode(65+S.offers.length),rate:0,points:0,lenderFees:1500,lenderCredit:0,termYears:30};o.rate=suggested(o);S.offers.push(o);persist();render();}},'+ Add a loan'));
+  if(n<4)w.append(el('button',{class:'secondary',type:'button',style:'margin-top:10px',onclick:()=>{const o={name:'Loan '+String.fromCharCode(65+S.offers.length),rate:0,points:0,lenderFees:1500,lenderCredit:0,closingAssist:0,termYears:30};o.rate=suggested(o);S.offers.push(o);persist();render();}},'+ Add a loan'));
   w.append(el('div',{class:'note',html:'<strong>How to read this.</strong> Loan A is the loan on the Loan data tab; B and C are samples to replace with real quotes. Cost over your years = points and lender fees, minus credits, plus interest and mortgage insurance while you keep the loan'+(d.loanType==='va'?', plus the VA funding fee':'')+'. Taxes, insurance and HOA are the same for every loan. Est. APR is simplified and will differ a little from a Loan Estimate.'}));
   w.append(partnersPanel());
   return w;
@@ -1027,20 +1293,38 @@ function partnersPanel(){
   return p;
 }
 
-/* ---------- Payment detail and cash to close ---------- */
-function pickLender(){return selCell('Lender',S.offers.map((o,i)=>[String(i),o.name]),String(Math.min(S.selected,S.offers.length-1)),v=>S.selected=+v,true);}
+/* ---------- Closing costs and cash to close (on the loan tabs) ---------- */
+const CC_FIELDS=[['appraisal','Appraisal','$',50],['credit','Credit report','$',5],['titlePct',"Lender's title insurance",'% of loan',0.01],['ownerPct',"Owner's title insurance",'% of price',0.01],['settlement','Settlement or closing fee','$',25],['titleSearch','Other title fees (binder, search, courier, update)','$',25],['recording','Recording fees','$',5],['recordationPct','Recordation tax','% of price and loan',0.0001],['brokerFee','Buyer broker transaction fee','$',5],['prorationDays','Tax proration (days paid to the seller)','days',1],['hoaFees','HOA transfer and post-closing fees (when HOA dues are entered)','$',25],['hoaMonths','HOA dues paid ahead (months)','months',1],['survey','Survey','$',25],['termite','Termite inspection','$',5],['other','Other','$',50]];
+function closingPanel(id){
+  const d=S.deal,p=el('section',{class:'panel closing'},el('div',{class:'eyebrow'},'03 / Closing costs and cash to close'));
+  const dt=el('input',{type:'date',value:d.closeDate,min:todayISO(),'aria-label':'Closing date'});
+  dt.onchange=()=>{if(/^\d{4}-\d{2}-\d{2}$/.test(dt.value)){d.closeDate=dt.value;persist();update();}};
+  p.append(el('div',{class:'grid'},el('div',{class:'cell'},el('div',{class:'ctop'},el('label',{},'Closing date')),el('div',{class:'input-wrap'},dt))),
+    el('p',{class:'hint'},'The closing date sets the days of prepaid interest and the escrow deposit, since taxes are billed June 5 and December 5.'),el('div',{id}));
+  if(adv()){
+    const g=el('div',{class:'grid'});
+    CC_FIELDS.forEach(([k,l,u,st])=>g.append(u==='$'?cell({label:l,get:()=>d.cc[k],set:n=>d.cc[k]=n,max:()=>roomFor(2000,d.cc[k]),step:st,prefix:'$',kind:'money',slider:false})
+      :u==='months'?cell({label:l,get:()=>d.cc[k],set:n=>d.cc[k]=Math.min(12,Math.max(0,Math.round(n))),max:6,step:1,slider:false})
+      :u==='days'?cell({label:l,get:()=>d.cc[k],set:n=>d.cc[k]=Math.min(366,Math.max(0,Math.round(n))),max:60,step:1,slider:false})
+      :cell({label:l+' ('+u+')',get:()=>d.cc[k],set:n=>d.cc[k]=Math.min(n,5),max:2,step:st,suffix:'%',slider:false})));
+    g.append(cell({label:'Escrow cushion (months)',get:()=>d.escrowMonths,set:n=>d.escrowMonths=Math.min(12,Math.round(n)),max:6,step:1,slider:false}));
+    p.append(el('div',{class:'special-box adv',style:'margin-top:14px'},el('div',{class:'special-title'},'ADVANCED: CLOSING COST LINES'),g,
+      el('button',{type:'button',class:'linkbtn',onclick:()=>{d.cc={...T.closing.defaults};d.escrowMonths=2;d.closeDate=closeDefault();persist();render();}},'Reset closing costs to starting amounts')));
+  }
+  p.append(el('p',{class:'hint',html:`Starting amounts for a Virginia purchase, not quotes. Recordation tax uses the state rate (<a href="${T.closing.stateUrl}" target="_blank" rel="noopener noreferrer">Va. Code 58.1-803</a>) plus a city share of one-third. Earnest money already paid is not subtracted.`}));
+  return p;
+}
+
+/* ---------- Payment detail ---------- */
+function pickLender(){return selCell('Loan',S.offers.map((o,i)=>[String(i),o.name]),String(Math.min(S.selected,S.offers.length-1)),v=>S.selected=+v,true);}
 function detailView(){
   const w=el('div',{class:'two'});
   w.append(el('section',{class:'panel'},el('div',{class:'grid'},pickLender()),el('div',{class:'paycap',style:'margin-top:10px'},'Monthly payment (PITI)'),el('div',{class:'pay',id:'d-piti'}),el('div',{class:'bar',id:'d-bar'}),el('div',{class:'legend',id:'d-legend'})));
   w.append(el('section',{class:'panel'},el('h2',{},'Loan facts'),el('div',{id:'d-facts'})));
-  return w;
-}
-function cashView(){
-  return el('div',{class:'two'},el('section',{class:'panel'},el('div',{class:'grid'},pickLender()),el('h2',{style:'margin-top:12px'},'Due at closing (rough)'),el('div',{id:'c-cash'})),
-    el('section',{class:'panel'},el('h2',{},'What this leaves out'),el('p',{class:'subtext'},'Earnest money already paid, lender-required reserves, and any title, recording or attorney fees you have not entered under Advanced. A separate Cash to Close app with a payment timeline is planned.')));
+  return el('div',{},w,el('div',{style:'margin-top:20px'},closingPanel('d-cash')));
 }
 function soonView(name){
-  const p=el('section',{class:'panel'},el('h2',{},name),el('p',{class:'subtext'},'Coming next, after Loan data and Compare lenders are signed off.'));
+  const p=el('section',{class:'panel'},el('h2',{},name),el('p',{class:'subtext'},'Coming next, after Loan data and Compare loans are signed off.'));
   if(name==='VA assumption')p.append(el('p',{class:'subtext'},'Planned: enter the existing VA loan (balance, rate, years left) and the price, then compare three columns. Loan A assumes the VA loan and pays the equity gap in cash. Loan B is a new VA loan with that same cash as the down payment. Loan C is a new VA loan with $0 down.'));
   if(name==='BRRRR'){P.investor.forEach(pt=>p.append(partnerCard(pt)));p.append(el('p',{class:'hint'},'Kiavi link to be added.'));}
   return p;
@@ -1051,27 +1335,55 @@ function render(){
   syncers=[];
   document.querySelectorAll('.mode button').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.mode===S.mode));b.onclick=()=>{S.mode=b.dataset.mode;persist();render();};});
   const tabs=$('tabs');tabs.innerHTML='';
-  TABS.forEach(([id,label,soon])=>{const b=el('button',{role:'tab',type:'button','aria-selected':String(S.tab===id)},label,soon?el('span',{class:'soon'},'SOON'):null);b.onclick=()=>{S.tab=id;persist();render();try{window.scrollTo(0,0);}catch{}};tabs.append(b);});
+  const aud=$('audience');if(aud){aud.innerHTML='';[['home','Homebuyer'],['invest','Investor']].forEach(([v,t])=>{const b=el('button',{type:'button','aria-pressed':String(S.audience===v)},t);b.onclick=()=>{if(S.audience===v)return;S.audience=v;S.tab=tabsFor(v)[0][0];persist();render();try{window.scrollTo(0,0);}catch{}};aud.append(b);});}
+  tabsFor(S.audience).forEach(([id,label])=>{const b=el('button',{role:'tab',type:'button','aria-selected':String(S.tab===id)},label);b.onclick=()=>{S.tab=id;persist();render();try{window.scrollTo(0,0);}catch{}};tabs.append(b);});
+  tabArrows();
+  const act=tabs.querySelector('[aria-selected=true]');if(act){try{const l=act.offsetLeft-tabs.offsetLeft,r=l+act.offsetWidth;if(l<tabs.scrollLeft||r>tabs.scrollLeft+tabs.clientWidth)tabs.scrollLeft=Math.max(0,l-40);}catch{}}
+  tabArrows();
   const v=$('view');v.innerHTML='';viewUpdate=null;
-  const views={loan:loanView,compare:compareView,detail:detailView,cash:cashView,buydown:buydownView,assume:assumeView,refi:refiView,bridge:bridgeView,brrrr:brrrrView,dscr:dscrView,comm:commView};
+  const views={loan:loanView,compare:compareView,detail:detailView,buydown:buydownView,assume:assumeView,refi:refiView,bridge:bridgeView,brrrr:brrrrView,dscr:dscrView,comm:commView};
   v.append(views[S.tab]?views[S.tab]():soonView(TABS.find(t=>t[0]===S.tab)[1]));
   const tr=T.taxRates.filter(t=>t.url).map(t=>`<a href="${t.url}" target="_blank" rel="noopener noreferrer">${t.city}</a>`).join(', ');
   $('footer').innerHTML=`<span>Estimates for planning only. Not a loan offer, rate quote or approval.</span><span>Rates: <a href="${T.pmms.url}" target="_blank" rel="noopener noreferrer">Freddie Mac PMMS</a>, week of ${fmtDate(S.baseline.week)}. VA fees: <a href="${T.va.url}" target="_blank" rel="noopener noreferrer">VA table</a>. Tax rates FY27: ${tr}. Checked ${fmtDate(T.va.checked)}.</span>`;
   update();
 }
+/* Show an arrow at each edge of the tab row when more tabs are off screen that way. */
+function tabArrows(){
+  const t=$('tabs'),L=$('tab-left'),R=$('tab-right');if(!t||!L||!R)return;
+  const more=t.scrollWidth-t.clientWidth;
+  L.hidden=!(more>2&&t.scrollLeft>2);R.hidden=!(more>2&&t.scrollLeft<more-2);
+  if(!t.dataset.wired){t.dataset.wired='1';t.addEventListener('scroll',tabArrows,{passive:true});window.addEventListener('resize',tabArrows);window.addEventListener('load',tabArrows);try{document.fonts.ready.then(tabArrows);}catch{}
+    L.onclick=()=>{t.scrollLeft-=t.clientWidth*0.7;};R.onclick=()=>{t.scrollLeft+=t.clientWidth*0.7;};}
+}
+/* Offers with "Different offer" ticked carry their own price and seller credit. Down payment follows the price:
+   the same percent in % mode, the same dollars (up to the price) in $ mode. */
+function calcOffers(){
+  const d=S.deal,ratio=d.price>0?d.down/d.price:0;
+  return S.offers.map((o,i)=>{
+    if(!(i>0&&o.ownOffer&&o.price>0))return o;
+    const down=S.downMode==='dollar'?Math.min(d.down,o.price):o.price*ratio;
+    return {...o,dealOverride:{price:o.price,down,sellerCredit:o.sellerCredit??d.sellerCredit,appraisal:0}};
+  });
+}
 function rowsHTML(list){return list.map(([l,v,c])=>`<div class="row${c?' '+c:''}"><span>${l}</span><strong>${v}</strong></div>`).join('');}
 function cashRows(r){
-  const cash=[['Down payment',money(r.down)],['Points',money(r.points)],['Lender fees',money(r.lenderFees)]];
-  if(r.lenderCredit)cash.push(['Lender credit','-'+money(r.lenderCredit)]);
-  if(r.vaCash)cash.push(['VA funding fee (paid in cash)',money(r.vaCash)]);
-  cash.push(['Title, recording, other',money(r.thirdParty)],['Prepaid interest ('+S.deal.prepaidDays+' days)',money(r.prepaidInterest)],['First year of insurance',money(r.firstYearIns)],['Escrow cushion',money(r.escrowDeposit)]);
-  if(r.sellerCredit)cash.push(['Seller credit','-'+money(r.sellerCredit)]);
-  cash.push(['Estimated cash to close',money(r.cashToClose),'total']);
-  return rowsHTML(cash)+(r.thirdParty?'':'<p class="hint">Title and other closing costs are $0 until entered under Advanced.</p>');
+  const L=[['Down payment',money(r.down)]];
+  if(r.points)L.push(['Points',money(r.points)]);
+  L.push(['Lender fees',money(r.lenderFees)]);
+  if(r.lenderCredit)L.push(['Lender credit','-'+money(r.lenderCredit)]);
+  if(r.vaCash)L.push(['VA funding fee (paid in cash)',money(r.vaCash)]);
+  (r.closingItems||[]).forEach(x=>L.push([x.label,money(x.amount)]));
+  L.push(['Prepaid interest ('+r.prepaidDays+' days, to the 1st)',money(r.prepaidInterest)],['First year of insurance',money(r.firstYearIns)],['Escrow deposit (taxes and insurance)',money(r.escrowDeposit)]);
+  L.push(['Closing costs',money(r.closingCosts),'em']);
+  if(r.sellerCredit)L.push(['Seller credit','-'+money(r.sellerCredit)]);
+  if(r.closingAssist)L.push(['Closing cost assistance','-'+money(r.closingAssist)]);
+  L.push(['Estimated cash to close',money(r.cashToClose),'total'+(r.creditOver>0||r.cashToClose<0?' negrow':'')]);
+  if(r.creditOver>0)L.push([`Credit over closing costs (can't be taken as cash)`,money(r.creditOver),'negrow']);
+  return rowsHTML(L);
 }
 function update(){
   syncers.forEach(f=>f());
-  const d=S.deal,c=D.compare(d,S.offers),R=c.results;
+  const d=S.deal,c=D.compare(d,calcOffers()),R=c.results;
   if($('va-line')){const r=R[0];$('va-line').textContent=d.vaExempt?'No VA funding fee.':`VA funding fee ${pct(r.feePct)} = ${money(r.vaFee)}${r.downPct<5?'. 5% down drops it to 1.5%.':r.downPct<10?'. 10% down drops it to 1.25%.':'.'}`;}
   if($('b-line'))$('b-line').textContent=`Suggested rate = survey average plus the spread. Week of ${fmtDate(S.baseline.week)}. A survey average, not a quote.`;
   if($('l-piti')){
@@ -1080,7 +1392,7 @@ function update(){
     $('l-badge').textContent=(d.loanType==='va'?'VA':'CONV')+' · '+(r.term/12)+' YR';
     const chips=[['P&I',r.pi],['Tax',r.taxMo],['Insurance',r.insMo+r.floodMo],['HOA',r.hoaMo],['MI',r.pmiMo]].filter(x=>x[1]>0||x[0]!=='MI'&&x[0]!=='HOA');
     $('l-chips').innerHTML=chips.map(([k,v])=>`<span><em>${k}</em> ${money(v)}</span>`).join('');
-    $('l-facts').innerHTML=`<span><em>Loan</em> ${money(r.loan)}</span><span><em>Cash to close</em> ${money(r.cashToClose)}</span><span><em>APR est.</em> ${pct(r.apr,3)}</span>`;
+    $('l-facts').innerHTML=`<span><em>Loan</em> ${money(r.loan)}</span><span${r.creditOver>0||r.cashToClose<0?' class="neg"':''}><em>Cash to close</em> ${r.cashToClose<0?'-':''}${money(Math.abs(r.cashToClose))}</span><span><em>APR est.</em> ${pct(r.apr,3)}</span>`+(r.creditOver>0?`<span class="neg" style="flex-basis:100%;font-weight:700">Credits are ${money(r.creditOver)} more than closing costs; the buyer can't use that much.</span>`:'');
   }
   R.forEach((r,i)=>{
     if(!$('piti-'+i))return;
@@ -1091,15 +1403,17 @@ function update(){
     $('tags-'+i).innerHTML=tags.map(([t,k])=>`<span class="tag ${k}">${t}</span>`).join('');
     $('col-'+i).classList.toggle('win',c.best.costOverHold===i);
     if($('sug-'+i)){const s=suggested(o);$('sug-'+i).innerHTML=Math.abs(s-o.rate)<0.0005?'Matches':`${pct(s,3)} <button type="button">Use</button>`;const btn=$('sug-'+i).querySelector('button');if(btn)btn.onclick=()=>{o.rate=s;persist();render();};}
+    if(i>0&&!o.ownOffer){const p=$('pricein-'+i),sc=$('sellerCreditin-'+i);if(p&&document.activeElement!==p)p.value=fmtMoneyInput(r.price);if(sc&&document.activeElement!==sc)sc.value=fmtMoneyInput(r.sellerCredit);}
+    if($('dp-'+i))$('dp-'+i).textContent=money(r.down)+' ('+pct(r.downPct,1)+')';
     $('piti-'+i).textContent=money(r.piti,2);
     const set=(k,v)=>{const e=$(`${k}-${i}`);if(e)e.textContent=v;};
-    set('pi',money(r.pi,2));set('ti',money(r.taxMo+r.insMo+r.floodMo+r.hoaMo,2));set('mi',r.pmiMo?money(r.pmiMo,2):'None');set('pts',money(r.points));set('lc',money(r.lenderNet));set('ctc',money(r.cashToClose));set('apr',pct(r.apr,3));set('coh',money(r.costOverHold));
+    set('pi',money(r.pi,2));set('ti',money(r.taxMo+r.insMo+r.floodMo+r.hoaMo,2));set('mi',r.pmiMo?money(r.pmiMo,2):'None');set('pts',money(r.points));set('lc',money(r.lenderNet));set('cc',money(r.closingCosts));set('ctc',money(r.cashToClose));{const e=$('ctc-'+i);if(e)e.classList.toggle('neg',r.creditOver>0||r.cashToClose<0);}set('apr',pct(r.apr,3));set('coh',money(r.costOverHold));
     const be=c.breakEven[i],notes=[];
     if(be===null)notes.push(`Costs more upfront than ${S.offers[c.best.lenderNet].name} with no lower payment, so it never pays back.`);
     else if(be>0)notes.push(`Extra upfront cost vs ${S.offers[c.best.lenderNet].name} pays back in ${be} months${be>r.holdMonths?', <span class="warn">after you plan to sell or refinance</span>':''}.`);
     if(o.termYears!==S.offers[0].termYears)notes.push(`${o.termYears}-year term: part of the lower cost comes from paying it off faster.`);
     if(r.appraisalGap>0)notes.push(`<span class="warn">Appraisal is ${money(r.appraisalGap)} under price.</span>`);
-    if(r.sellerCreditCapped)notes.push(`<span class="warn">Seller credit is more than closing costs; the extra is not counted.</span>`);
+    if(r.creditOver>0)notes.push(`<span class="neg">Credits are ${money(r.creditOver)} more than the closing costs. The buyer can't take that as cash or put it toward the down payment, so it would go back to the seller or lender.</span>`);
     $('note-'+i).innerHTML=notes.join('<br>')||'';
   });
   document.querySelectorAll('.cmp tr.row-mi').forEach(tr=>tr.style.display=R.some(r=>r.pmiMo>0)?'':'none');
@@ -1112,6 +1426,7 @@ function update(){
     h+='.</p>';
     if(R.some((r,i)=>i!==w&&r.term!==rw.term))h+=`<p>It's a ${rw.term/12}-year loan, so part of that saving comes from paying it off faster. Its payment is ${money(rw.piti,2)} a month.</p>`;
     if(c.best.piti!==w)h+=`<p>${S.offers[c.best.piti].name} has the lowest monthly payment (${money(R[c.best.piti].piti,2)}).</p>`;
+    if(R.some(r=>r.price!==R[0].price))h+=`<p>The prices differ, so this compares offers as well as loans.</p>`;
     $('verdict').innerHTML=h;
   }
   const i=Math.min(S.selected,R.length-1),r=R[i];
@@ -1127,7 +1442,15 @@ function update(){
     f.push(['Balance after '+yrs(r.holdMonths),money(r.hold.balance)],['Interest over the full '+yrs(r.term),money(r.totalInterestFull)]);
     $('d-facts').innerHTML=rowsHTML(f);
   }
-  if($('c-cash'))$('c-cash').innerHTML=cashRows(r);
+  if($('c-cash'))$('c-cash').innerHTML=cashRows(R[0]);
+  {const a=R[0],own=d.taxBasis==='assessment'&&d.assessment>0;
+   const share=d.price>0?Math.round(a.assessedValue/d.price*1000)/10:0;
+   if($('tax-line'))$('tax-line').textContent=d.taxTyped?`Tax typed in: ${money(a.taxMo*12)} a year (${money(a.taxMo,2)} a month). At $${(+d.taxRate||0).toFixed(2)} per $100, that means an assessed value of ${money(a.assessedValue)}, ${share}% of price.`
+     :`Property tax ${money(a.taxMo,2)} a month, on an assessed value of ${money(a.assessedValue)}${own?'':' ('+d.assessPct+'% of price)'} at $${(+d.taxRate||0).toFixed(2)} per $100. Type your own tax above if you know it.`;
+   if($('tax-reset'))$('tax-reset').style.display=d.taxTyped?'':'none';
+   document.querySelectorAll('.taxcell').forEach(x=>x.classList.toggle('typed',!!d.taxTyped));
+   if($('tax-math'))$('tax-math').textContent=`Tax math: ${money(a.assessedValue)} assessed × $${(+d.taxRate||0).toFixed(2)} per $100 ÷ 100 = ${money(a.assessedValue*(+d.taxRate||0)/100)} a year ÷ 12 = ${money(a.taxMo,2)} a month.${own?'':' Assessed value assumed at '+d.assessPct+'% of price; the four 2026 settlement statements checked ran 81% to 111%, averaging 91%.'}`;}
+  if($('d-cash'))$('d-cash').innerHTML=cashRows(r);
   if(viewUpdate)viewUpdate();
 }
 if(globalThis.LFD_EMBED){document.documentElement.classList.add('embed');}
